@@ -3,6 +3,7 @@
 import ipaddress
 import json
 import re
+import time
 
 from playwright.sync_api import expect
 
@@ -198,8 +199,13 @@ def test_an_old_plan_keeps_its_place(page, start_with, saved):
 
 def test_ten_ccna_questions(page, base_url, saved):
     """Works with nothing learned, points at what was missed, and feeds the reviews."""
-    page.goto(f"{base_url}ccna.html")
-    page.locator("#ask").click()
+    def slowly(route):
+        time.sleep(1)
+        route.continue_()
+
+    page.route("**/ccna.js", slowly)
+    page.goto(f"{base_url}ccna.html", wait_until="commit")
+    page.locator("#ask").click()  # waits until the button works, as a reader would
     for i in range(10):
         page.locator(".reveal").click()
         page.locator(".missed" if i == 0 else ".knew").click()

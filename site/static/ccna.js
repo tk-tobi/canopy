@@ -20,3 +20,4 @@ async function ask() {
   });
 }
 $("#ask").addEventListener("click", ask);
+$("#ask").disabled = false; // until now a click would have been lost
