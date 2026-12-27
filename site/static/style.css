@@ -28,7 +28,8 @@
 .t-foundations { --leaf: #efa31d; } .t-backend { --leaf: #ea6a3c; } .t-llm { --leaf: #e4719b; }
 .t-agents { --leaf: #8d63bd; } .t-production { --leaf: #3f7fd6; } .t-solutions { --leaf: #1f9e93; }
 .t-data { --leaf: #7b9c2c; } .t-security { --leaf: #c1463c; } .t-adtech { --leaf: #a9773c; }
-.t-languages { --leaf: #45a5c6; } .t-workshop { --leaf: #7681b5; }
+.t-languages { --leaf: #45a5c6; } .t-circuits { --leaf: #7681b5; } .t-power { --leaf: #c9a500; }
+.t-converters { --leaf: #5b66d6; } .t-hardware { --leaf: #c67a52; } .t-firmware { --leaf: #2fa574; }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -340,12 +341,17 @@ input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--
 .lane { fill: var(--line); } .lane.win { fill: var(--series); }
 .worth { stroke: var(--ink); stroke-width: 3; }
 .wave { fill: none; stroke: var(--line); stroke-width: 2; }
+.strong-wave { stroke: var(--soft); stroke-dasharray: 7 5; }
+.signal { fill: none; stroke: var(--series); stroke-width: 2.5; stroke-linejoin: round; }
+.strong-guide { stroke: var(--ink); stroke-width: 1.5; }
 .ghost { fill: none; stroke: var(--alert); stroke-width: 2.5; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--soft); }
 .key span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 8px; border-radius: 4px; vertical-align: -1px; }
 .k-dot::before { background: var(--series); border-radius: 50% !important; }
 .k-cross::before { content: "×" !important; color: var(--alert); font: 700 22px/13px var(--body); }
 .k-line::before, .k-wave::before, .k-ghost::before { height: 3px !important; width: 20px !important; vertical-align: 4px !important; background: var(--ink); }
+.k-voltage::before { height: 3px !important; width: 22px !important; vertical-align: 4px !important; background: repeating-linear-gradient(90deg, var(--soft) 0 6px, transparent 6px 10px); }
+.k-signal::before { height: 3px !important; width: 20px !important; vertical-align: 4px !important; background: var(--series); }
 .k-wave::before { background: var(--line); } .k-ghost::before, .k-slow::before { background: var(--alert); }
 .k-page::before, .k-lane::before { background: var(--line); } .k-win::before { background: var(--series); }
 .k-worth::before { width: 3px !important; height: 15px; background: var(--ink); }

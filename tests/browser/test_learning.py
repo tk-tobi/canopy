@@ -11,7 +11,7 @@ TODAY = "Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 8640
 def test_first_visit(page, base_url):
     page.goto(base_url)
     expect(page.get_by_role("heading", level=1)).to_have_text("Everything you want to learn, on one map")
-    expect(page.locator(".map.wide .plot")).to_have_count(11)
+    expect(page.locator(".map.wide .plot")).to_have_count(15)
     expect(page.locator("#next")).to_contain_text("Starts with Python")
     expect(page.locator(".due")).to_be_hidden()
     page.locator(".map.wide .plot").first.click()
@@ -182,6 +182,16 @@ def test_damaged_storage_is_survived(page, base_url):
         page.evaluate("s => localStorage.setItem('canopy', s)", junk)
         page.goto(base_url)
         expect(page.locator("#next")).to_contain_text("Python")
+
+
+def test_an_old_plan_keeps_its_place(page, start_with, saved):
+    """Workshop became the five electrical areas. Its topics kept their names, so ticks carry over."""
+    start_with("plan.html", topics={"battery": {"s": "done", "at": 5}}, plan={"order": ["workshop", "foundations"], "off": ["workshop"]})
+    expect(page.locator("#order li")).to_have_count(15)
+    expect(page.locator("#order li").nth(0)).to_contain_text("Circuits and signals")
+    expect(page.locator("#order li.off")).to_have_count(5)
+    page.goto(page.url.replace("plan.html", "track/converters.html"))
+    expect(page.locator('.topics [data-topic="battery"]')).to_have_attribute("data-state", "done")
 
 
 def test_theme_is_remembered(page, base_url):

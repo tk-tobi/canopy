@@ -1,6 +1,8 @@
 // Saved progress: one JSON value in this browser, and nothing anywhere else.
 const KEY = "canopy";
-const TRACKS = ["foundations", "backend", "llm", "agents", "production", "solutions", "data", "security", "adtech", "languages", "workshop"];
+const TRACKS = ["foundations", "backend", "llm", "agents", "production", "solutions", "data", "security", "adtech", "languages", "circuits", "power", "converters", "hardware", "firmware"];
+// Areas that were split up later. Saved plans may still use the old name.
+const SPLIT = { workshop: ["circuits", "power", "converters", "hardware", "firmware"] };
 
 export const root = document.documentElement.dataset.root;
 export const url = (path) => new URL(root + path, document.baseURI).href;
@@ -10,7 +12,7 @@ export function tidy(value) {
   const has = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
   const v = has(value);
   const plan = has(v.plan);
-  const order = (Array.isArray(plan.order) ? plan.order : []).filter((id) => TRACKS.includes(id));
+  const areas = (list) => (Array.isArray(list) ? list : []).flatMap((id) => SPLIT[id] ?? [id]).filter((id) => TRACKS.includes(id));
   return {
     v: 1,
     topics: has(v.topics), cards: has(v.cards), labs: has(v.labs), quests: has(v.quests),
@@ -18,8 +20,8 @@ export function tidy(value) {
     plan: {
       hours: Math.min(20, Math.max(1, Number(plan.hours) || 5)),
       depth: plan.depth === "all" ? "all" : "core",
-      order: [...new Set([...order, ...TRACKS])],
-      off: (Array.isArray(plan.off) ? plan.off : []).filter((id) => TRACKS.includes(id)),
+      order: [...new Set([...areas(plan.order), ...TRACKS])],
+      off: areas(plan.off),
     },
   };
 }

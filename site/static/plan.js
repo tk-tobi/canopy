@@ -20,11 +20,11 @@ function show() {
   const focused = document.activeElement?.dataset?.move;
   $("#order").replaceChildren(...plan.order.map((id, i) => {
     const on = !plan.off.includes(id);
-    const { topics, title, days } = titles[id];
+    const { topics, title, days, path } = titles[id];
     const done = topics.filter((topic) => status(state, topic) === "done").length;
     const row = dates[id];
     return el("li", { class: `t-${id}${on ? "" : " off"}` },
-      el("label", {}, el("input", { type: "checkbox", checked: on, change: (event) => save((s) => { s.plan.off = event.target.checked ? s.plan.off.filter((x) => x !== id) : [...s.plan.off, id]; }) }), el("span", {}, el("b", {}, title), el("small", {}, days ? `Main path, days ${days}` : "Branch"))),
+      el("label", {}, el("input", { type: "checkbox", checked: on, change: (event) => save((s) => { s.plan.off = event.target.checked ? s.plan.off.filter((x) => x !== id) : [...s.plan.off, id]; }) }), el("span", {}, el("b", {}, title), el("small", {}, days ? `Main path, days ${days}` : path || "Branch"))),
       el("span", { class: "bar", style: `--part:${done / topics.length}`, role: "img", "aria-label": `${done} of ${topics.length} learned` }),
       el("span", { class: "when" }, !on ? "Not in the plan" : row.mins ? el("b", {}, date(row.day)) : "Learned", on && row.mins ? el("small", {}, `${hours(row.mins)} left`) : null),
       el("span", { class: "moves" },

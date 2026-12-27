@@ -112,6 +112,7 @@ class Track:
     title: str
     line: str = ""
     days: str = ""
+    path: str = ""
     topics: list[Topic] = field(default_factory=list)
     quests: list[Quest] = field(default_factory=list)
 
@@ -172,6 +173,8 @@ def read_track(path: Path) -> Track:
     for line in intro[1:]:
         if line.startswith("Days: "):
             track.days = line[6:]
+        elif line.startswith("Path: "):
+            track.path = line[6:]
         elif line.startswith("Line: "):
             track.line = line[6:]
     track.topics = [read_topic(title, lines, track, path.name) for title, lines in rest]

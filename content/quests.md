@@ -225,3 +225,92 @@ Requests in, an auction, an answer in a few milliseconds, and an honest report a
 - [ ] A report with spend, clicks and return on ad spend
 Done: The report's spend matches the auction log to the cent.
 Stretch: Add a holdout group and estimate the real lift.
+
+## measured-amplifier: An amplifier you can prove
+Track: circuits
+Time: 10h
+Uses: op-amps, signals-systems, spice, measurement
+Take a tiny signal, make it useful, and show with measurements that it does what you designed. A microphone or a load cell is a good source.
+
+- [ ] Write the specification first: gain, bandwidth, noise, supply
+- [ ] Choose the op-amp from datasheets, with your reasons
+- [ ] Simulate it, including tolerances
+- [ ] Build it on a breadboard or a small board
+- [ ] Measure gain across frequency, and plot it over the simulation
+- [ ] Explain every place where they disagree
+Done: Your measured cut-off is within 10% of your prediction, or you can say exactly why it is not.
+Stretch: Add an anti-aliasing filter and record the signal with a microcontroller.
+
+## feeder-study: A feeder study
+Track: power
+Time: 16h
+Uses: power-flow, faults, protection, interconnection, grid-data
+Do the job of a utility's planning engineer for one neighbourhood, entirely in software.
+
+- [ ] Build a feeder in pandapower or OpenDSS, with realistic lines and loads
+- [ ] Run it for a full year of hourly demand
+- [ ] Calculate fault currents at five points
+- [ ] Set two relays that coordinate, and draw their curves
+- [ ] Add solar until something breaks, then find the cheapest fix
+- [ ] Write it up in three pages for someone who has to pay for it
+Done: Another person can rerun your study from the repository and get the same three numbers.
+Stretch: Add a fast-charging station, and do the summer peak again.
+
+## buck-converter: A buck converter from scratch
+Track: converters
+Time: 24h
+Uses: dc-dc, magnetics, gate-drive, loop-compensation, thermal, power-emi
+From 12 V to 5 V at 2 A, designed by you. Use a current-limited supply, and wear eye protection when you first turn it on.
+
+- [ ] Calculate every part, and write down the margin on each
+- [ ] Simulate start-up, steady state and a load step
+- [ ] Lay out a board with a small hot loop
+- [ ] Bring it up slowly, on a current limit
+- [ ] Measure efficiency from 10% to full load
+- [ ] Step the load, and show that the loop is stable
+Done: It runs at full load for an hour, above 88% efficiency, with no part too hot to touch.
+Stretch: Swap the switches for GaN, double the frequency, and report honestly on what changed.
+
+## sensor-board: Your own sensor board
+Track: hardware
+Time: 24h
+Uses: schematics, board-power, pcb-design, board-bring-up, manufacturing
+A small board with a microcontroller, a sensor and a radio module, made by a factory and brought to life by you.
+
+- [ ] A one-page specification and a power budget
+- [ ] A schematic reviewed by someone else
+- [ ] A layout with test points on every rail and bus
+- [ ] Order five, assembled as far as you like
+- [ ] A written bring-up plan, followed step by step
+- [ ] A list of what version two will fix
+Done: A stranger can take the board and its README and get a reading.
+Stretch: Design a case for it, and make ten.
+
+## updatable-firmware: Firmware you can update from your chair
+Track: firmware
+Time: 24h
+Uses: rtos, bootloaders-ota, firmware-testing, connected-devices, low-power
+A battery-powered device that you could leave on a roof and still improve next month.
+
+- [ ] Three tasks on an RTOS, with a watchdog that checks each one
+- [ ] Logic tested on your computer, in CI
+- [ ] Signed updates over the air, into a spare slot
+- [ ] It goes back by itself if the new version does not check in
+- [ ] A measured sleep current, and a battery life worked out from it
+Done: You cut the power in the middle of an update, five times, and it comes back every time.
+Stretch: Run the tests on a real board on every pull request.
+
+## energy-monitor: Energy monitor, from board to dashboard
+Track: firmware
+Time: 30h
+Uses: daq, ac-circuits, connected-devices, stream-processing, data-quality, grid-data
+Where this path meets your day job. Measure a real load safely, stream it, and compare it with what the grid was doing. Use a certified smart plug or a clip-on current clamp, and leave the mains wiring alone.
+
+- [ ] Sample current with a clamp, or read a smart plug that reports power
+- [ ] Work out real power, energy and power factor on the device
+- [ ] Publish over MQTT, and keep readings through an outage
+- [ ] Land it in a table with checks for gaps and nonsense
+- [ ] Join it with local grid prices or carbon intensity
+- [ ] A dashboard that tells you one thing worth changing
+Done: A month of data with every gap explained, and one habit changed because of it.
+Stretch: Forecast tomorrow's use, and move one load to the cheapest hour.
