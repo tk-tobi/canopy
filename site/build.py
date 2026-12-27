@@ -70,7 +70,7 @@ def sql_tables(lab: content.Lab) -> list[dict]:
 def catalog(library: content.Library) -> dict:
     """What the scripts need to plan sessions, forecasts and reviews."""
     return {
-        "tracks": [{"id": t.id, "title": t.title, "days": t.days, "topics": [x.id for x in t.topics]} for t in library.tracks],
+        "tracks": [{"id": t.id, "title": t.title, "days": t.days, "path": t.path, "topics": [x.id for x in t.topics]} for t in library.tracks],
         "topics": {
             t.id: {
                 "title": t.title,

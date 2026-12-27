@@ -1,6 +1,6 @@
 # Canopy
 
-My skill tree, made explorable. A self-paced path through software, data, agents, cloud and security: hand-picked resources, labs that run in the browser, and questions that come back before you forget them.
+My skill tree, made explorable. A self-paced path through software, data, agents, cloud, security and electrical engineering: hand-picked resources, labs that run in the browser, and questions that come back before you forget them.
 
 **https://tk-tobi.github.io/canopy/**
 
@@ -8,10 +8,10 @@ Each area is a tree seen from above and each topic is a leaf. Learn a topic and 
 
 ## What is in it
 
-- **113 topics in 11 areas.** The main path is a [90-day Forward Deployed Engineer roadmap](https://www.instagram.com/rohak_arya/): foundations, backend, LLMs, agents, production, solutions. Five branches cover data platforms, security, ad tech, languages, and hardware.
-- **466 resources**, each with a reason to use it and an honest time.
-- **33 labs.** 16 in Python, 9 in SQL, 8 to play with. Nothing to install.
-- **16 quests**, which are projects with a clear finish.
+- **166 topics in 15 areas.** The main path is a [90-day Forward Deployed Engineer roadmap](https://www.instagram.com/rohak_arya/): foundations, backend, LLMs, agents, production, solutions. An electrical path covers circuits, power engineering, power electronics, hardware and firmware. Four branches cover data platforms, security, ad tech and languages.
+- **600 resources**, each with a reason to use it and an honest time.
+- **48 labs.** 24 in Python, 10 in SQL, 14 to play with. Nothing to install.
+- **22 quests**, which are projects with a clear finish.
 
 ## Going at your own pace
 

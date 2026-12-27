@@ -67,7 +67,7 @@ def test_quests_use_real_topics():
 
 def test_every_track_has_a_place_on_the_map():
     names = {track.id for track in LIBRARY.tracks}
-    assert names == set(trees.WIDE) == set(trees.LEAVES) == set(trees.MAIN + trees.BRANCHES)
+    assert names == set(trees.WIDE) == set(trees.LEAVES) == set(trees.MAIN + trees.BRANCHES + trees.ELECTRICAL)
     stored = re.search(r"const TRACKS = \[(.*?)\]", (ROOT / "site/static/store.js").read_text())[1]
     assert re.findall(r'"([\w-]+)"', stored) == [track.id for track in LIBRARY.tracks]
 
@@ -124,7 +124,8 @@ def built(tmp_path_factory):
 
 def test_built_pages_hold_together(built):
     pages = {path: Page(path.read_text()) for path in built.rglob("*.html")}
-    assert len(pages) > 170
+    parts = (LIBRARY.tracks, TOPICS, LIBRARY.quests, LIBRARY.labs)
+    assert len(pages) == sum(map(len, parts)) + 8  # and the eight pages in the menu, or like them
     for path, page in pages.items():
         assert len(page.ids) == len(set(page.ids)), f"{path.name} repeats an id"
         assert page.headings == 1 or path.name in ("session.html",), f"{path.name} has {page.headings} main headings"

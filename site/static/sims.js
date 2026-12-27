@@ -80,6 +80,20 @@ function dataTable(heads, rows) {
     el("thead", {}, el("tr", {}, ...heads.map((h) => el("th", {}, h)))), el("tbody", {}, ...rows.map((row) => el("tr", {}, ...row.map((cell) => el("td", {}, String(cell)))))))));
 }
 
+/** A line chart over time. Each line is [css class, values], all drawn on the same scale. */
+function lines(series, { from = 0, to, low, high, height = 260, ticks, time, marks = [], label }) {
+  const w = 760; const left = 74; const bottom = height - 28;
+  const x = (i, n) => left + (i / (n - 1)) * (w - left - 12);
+  const y = (v) => bottom - ((Math.min(high, Math.max(low, v)) - low) / (high - low)) * (bottom - 12);
+  const words = (px, py, text, cls) => Object.assign(svg("text", { x: px, y: py, class: cls }), { textContent: text });
+  const across = ticks.flatMap(([v, text]) => [svg("line", { class: "rule", x1: left, x2: w - 12, y1: y(v), y2: y(v) }), words(left - 8, y(v) + 5, text, "end")]);
+  const limits = marks.flatMap(([v, text]) => [svg("line", { class: "guide strong-guide", x1: left, x2: w - 12, y1: y(v), y2: y(v) }), words(w - 14, y(v) - 7, text, "end strong")]);
+  const along = [0, 0.25, 0.5, 0.75, 1].map((part) => words(left + part * (w - left - 12), height - 6, time(from + part * (to - from)), part === 1 ? "end" : part ? "middle" : ""));
+  const drawn = series.map(([cls, values]) => svg("path", { class: cls, d: values.map((v, i) => `${i ? "L" : "M"}${x(i, values.length).toFixed(1)} ${y(v).toFixed(1)}`).join("") }));
+  return svg("svg", { viewBox: `0 0 ${w} ${height}`, class: "chart", role: "img", "aria-label": label }, ...across, ...along, ...drawn, ...limits);
+}
+const key = (...items) => el("p", { class: "key" }, ...items.map(([cls, text]) => el("span", { class: cls }, text)));
+
 const sims = {
   /* Retry storm */
   herd() {
@@ -311,6 +325,186 @@ const sims = {
           p(cases[0].year > 0 ? "Even the low case pays. " : cases[1].year > 0 ? "The low case loses money, so find out how many cases it can really handle before you build. " : "Look for a bigger process, a cheaper build, or a reason other than time saved. ",
           "The time saved is only money if people do something else with it."),
           p(el("small", {}, "Low is 60% of the share you set, and high is 125%. Measure the minutes yourself before you quote any of this."))],
+      };
+    });
+  },
+
+  /* Power factor */
+  "phase-angle"() {
+    const VOLTS = 240; const KW = 5;
+    stage([
+      { name: "angle", label: "The motor's current lags by", min: 0, max: 75, value: 50, show: (v) => `${v}°` },
+      { name: "cap", label: "Capacitor supplies", min: 0, max: 14, step: 0.25, value: 0, show: (v) => `${v.toFixed(2)} kvar` },
+    ], ({ angle, cap }) => {
+      const q = KW * Math.tan((angle * Math.PI) / 180) - cap;
+      const phi = Math.atan2(q, KW);
+      const amps = (Math.hypot(KW, q) * 1000) / VOLTS;
+      const before = (KW * 1000) / VOLTS / Math.cos((angle * Math.PI) / 180);
+      const peak = Math.SQRT2 * (KW * 1000) / VOLTS / Math.cos((75 * Math.PI) / 180);
+      const n = 241;
+      const wave = (size, shift) => Array.from({ length: n }, (_, i) => size * Math.sin((i / (n - 1)) * 4 * Math.PI - shift));
+      const pf = Math.cos(phi);
+      return {
+        image: [lines([["wave strong-wave", wave(peak * 0.9, 0)], ["signal", wave(amps * Math.SQRT2, phi)]], { to: 33.3, low: -peak, high: peak, ticks: [[0, "0"]], time: (t) => `${t.toFixed(0)} ms`, label: `Voltage and current, ${Math.abs((phi * 180) / Math.PI).toFixed(0)} degrees apart` }),
+          key(["k-voltage", "Voltage"], ["k-signal", "Current from the grid"])],
+        text: [big(`Power factor ${pf.toFixed(2)}, drawing ${amps.toFixed(1)} A`),
+          p(`The motor does ${KW} kW of work either way. `, q > 0.1 ? `Another ${q.toFixed(1)} kvar moves back and forth, and the wires must carry it.` : q < -0.1 ? "Now the capacitor is too big: the current leads, and rises again. More is not always better." : "The current is as small as it can be."),
+          p(cap ? `Without the capacitor it would be ${before.toFixed(1)} A. Losses in the wires go with the square of that, so they are now ${percent((amps / before) ** 2)} of what they were.` : "Turn up the capacitor and watch the current shrink.")],
+      };
+    });
+  },
+
+  /* Low-pass filter */
+  "filter-noise"() {
+    const n = 1200;
+    const random = randomFrom(5);
+    const clean = Array.from({ length: n }, (_, i) => Math.sin((2 * Math.PI * 3 * i) / n) * 0.7);
+    const noisy = clean.map((v, i) => v + 0.28 * Math.sin((2 * Math.PI * 60 * i) / n) + (random() - 0.5) * 0.3);
+    stage([{ name: "cut", label: "Cut-off frequency", min: 0, max: 100, value: 85, show: (v) => `${(10 ** (v / 40 - 0.3)).toFixed(1)} Hz` }], ({ cut }) => {
+      const f = 10 ** (cut / 40 - 0.3);
+      const a = 1 - Math.exp((-2 * Math.PI * f) / n);
+      let y = 0;
+      const out = noisy.map((v) => { y += a * (v - y); return y; });
+      const gain = (hz) => 1 / Math.hypot(1, hz / f);
+      return {
+        image: [lines([["wave", noisy], ["signal", out]], { to: 1, low: -1.2, high: 1.2, ticks: [[-1, "−1 V"], [0, "0"], [1, "1 V"]], time: (t) => `${t.toFixed(2)} s`, label: "A noisy signal before and after the filter" }),
+          key(["k-wave", "Before"], ["k-signal", "After"])],
+        text: [big(`Keeps ${percent(gain(3))} of the signal, and ${percent(gain(60))} of the hum`),
+          p(gain(3) < 0.75 ? "The noise has gone, and so has much of the signal. It also arrives late: a filter always delays what it passes." : gain(60) > 0.4 ? "Most of the hum still gets through." : "A fair compromise. To do better, use a steeper filter, not a lower cut-off."),
+          p(el("small", {}, "A 3 Hz signal with 60 Hz hum and random noise, through one resistor and one capacitor."))],
+      };
+    });
+  },
+
+  /* PID */
+  "tune-pid"() {
+    stage([
+      { name: "kp", label: "P, react to the error", min: 0, max: 12, step: 0.1, value: 2, show: (v) => v.toFixed(1) },
+      { name: "ki", label: "I, remember the error", min: 0, max: 12, step: 0.1, value: 0, show: (v) => v.toFixed(1) },
+      { name: "kd", label: "D, watch how fast it moves", min: 0, max: 2, step: 0.05, value: 0, show: (v) => v.toFixed(2) },
+      { name: "lag", label: "Delay in the sensor", min: 0, max: 200, step: 10, value: 50, show: (v) => `${v} ms` },
+    ], ({ kp, ki, kd, lag }) => {
+      const dt = 0.002; const steps = 3000; const late = Math.round(lag / 1000 / dt);
+      let speed = 0; let force = 0; let sum = 0; let last = 0; let slope = 0;
+      const all = [];
+      for (let i = 0; i < steps; i += 1) {
+        all.push(speed);
+        const seen = i >= late ? all[i - late] : 0;
+        const error = 1 - seen;
+        slope += (dt / (0.02 + dt)) * ((seen - last) / dt - slope);
+        last = seen;
+        const wanted = kp * error + ki * sum - kd * slope;
+        const drive = Math.max(-4, Math.min(4, wanted));
+        if (wanted === drive || error * wanted < 0) sum += error * dt; // no winding up at the limit
+        force += (dt / 0.08) * (drive - force);
+        speed += (dt / 0.6) * (force - speed);
+      }
+      const values = all.filter((_, i) => i % 6 === 0);
+      const top = Math.max(...all);
+      const tail = all.slice(-700);
+      const wobble = Math.max(...tail) - Math.min(...tail);
+      const end = tail.reduce((s, v) => s + v, 0) / tail.length;
+      let settled = all.findLastIndex((v) => Math.abs(v - 1) > 0.05) + 1;
+      if (settled >= steps) settled = null;
+      const over = Math.max(0, top - 1);
+      return {
+        image: lines([["signal", values]], { to: 6, low: 0, high: 2, ticks: [[0, "0"], [1, "1"], [2, "2"]], marks: [[1, "Target"]], time: (t) => `${t.toFixed(1)} s`, label: "Speed after a step in the target" }),
+        text: [big(wobble > 0.15 ? "It never settles" : settled == null ? `It stops ${percent(Math.abs(1 - end))} ${end < 1 ? "short of" : "above"} the target` : `Settled in ${(settled * dt).toFixed(1)} s, overshooting by ${percent(over)}`),
+          p(wobble > 0.15 ? "By the time it reacts, its information is out of date, so it pushes the wrong way. Turn P or I down, or cut the delay." : settled == null ? "P alone always leaves an error, because with no error there would be no push. Add some I." : over > 0.2 ? "Quick, but it swings past. A little D, or less I, would calm it." : "A good result. Now add delay and see how little it takes to spoil it."),
+          p(el("small", {}, "Simulated motor with a 0.6 s response and a limit on how hard it can be driven."))],
+      };
+    });
+  },
+
+  /* Grid frequency */
+  "losing-a-plant"() {
+    stage([
+      { name: "lost", label: "Generation lost", min: 1, max: 12, step: 0.5, value: 5, show: (v) => `${v}% of the total` },
+      { name: "inertia", label: "Inertia of what is left", min: 1, max: 8, step: 0.5, value: 4, show: (v) => `${v} s` },
+      { name: "battery", label: "Batteries that answer in 0.2 s", min: 0, max: 8, step: 0.5, value: 0, show: (v) => `${v}% of the total` },
+    ], ({ lost, inertia, battery }) => {
+      const dt = 0.02; let f = 60; let governor = 0; let cells = 0; let shed = 0; const all = [];
+      let steepest = 0;
+      for (let i = 0; i < 1500; i += 1) {
+        const drop = 60 - f;
+        governor += (dt / 3) * (Math.min(9, Math.max(0, (drop / 60 / 0.05) * 100)) - governor);
+        cells += (dt / 0.2) * (Math.min(battery, Math.max(0, (drop - 0.03) * battery * 8)) - cells);
+        if (f < 59.5 && shed < 1) shed = 1;
+        if (f < 59.2 && shed < 2) shed = 2;
+        if (f < 58.9 && shed < 3) shed = 3;
+        const gap = -lost + governor + cells + shed * 4 + (drop / 60) * 100;
+        const rate = ((gap / 100) * 60) / (2 * inertia);
+        steepest = Math.min(steepest, rate);
+        f = Math.max(57.6, f + rate * dt);
+        all.push(f);
+      }
+      const nadir = Math.min(...all);
+      return {
+        image: lines([["signal", all.filter((_, i) => i % 5 === 0)]], { to: 30, low: 58, high: 60.4, ticks: [[58, "58 Hz"], [59, "59 Hz"], [60, "60 Hz"]], marks: [[59.5, "Customers start to be cut off"]], time: (t) => `${t.toFixed(0)} s`, label: `Frequency falling to ${nadir.toFixed(2)} hertz` }),
+        text: [big(`Lowest point ${nadir.toFixed(2)} Hz${shed ? `, and ${shed * 4}% of customers cut off` : ""}`),
+          p(`It first falls at ${Math.abs(steepest).toFixed(2)} Hz a second. `, shed ? "The fall outran the power stations' response, so relays dropped customers to save the rest. More inertia buys time. Batteries use that time better." : battery ? "The batteries caught it before the turbines had even begun to open their valves." : "The turbines answered in time. Now halve the inertia."),
+          p(el("small", {}, "A simplified model: one frequency everywhere, governors that take about 3 seconds, and three steps of load shedding."))],
+      };
+    });
+  },
+
+  /* Buck converter */
+  "inductor-current"() {
+    const VIN = 12;
+    stage([
+      { name: "duty", label: "Switch is on for", min: 10, max: 90, value: 42, show: (v) => `${v}% of each cycle` },
+      { name: "load", label: "Load current", min: 0.05, max: 3, step: 0.05, value: 1.5, show: (v) => `${v.toFixed(2)} A` },
+      { name: "henries", label: "Inductor", min: 1, max: 30, step: 0.5, value: 6, show: (v) => `${v} µH` },
+      { name: "khz", label: "Switching frequency", min: 100, max: 1000, step: 20, value: 400, show: (v) => `${v} kHz` },
+    ], ({ duty, load, henries, khz }) => {
+      const D = duty / 100; const T = 1 / (khz * 1e3); const L = henries * 1e-6;
+      const swing = ((1 - D) * VIN * D * T) / L;
+      const empty = load < swing / 2;
+      // With gaps, the output rises above D × Vin until the charge in each triangle matches the load.
+      const k = (2 * L * load) / (T * VIN * D * D);
+      const vout = empty ? VIN / (1 + k) : D * VIN;
+      const top = empty ? ((VIN - vout) * D * T) / L : load + swing / 2;
+      const base = empty ? 0 : load - swing / 2;
+      const fall = empty ? (top * L) / vout / T : 1 - D;
+      const values = Array.from({ length: 601 }, (_, i) => { const t = ((i / 600) * 3) % 1; return t < D ? base + ((top - base) * t) / D : t < D + fall ? top - ((top - base) * (t - D)) / fall : 0; });
+      const high = Math.max(4, Math.ceil(top));
+      return {
+        image: [lines([["signal", values]], { to: 3e6 * T, low: 0, high, ticks: [[0, "0 A"], [high / 2, `${high / 2} A`], [high, `${high} A`]], marks: [[load, "Load"]], time: (t) => `${t.toFixed(1)} µs`, label: `Inductor current between ${base.toFixed(2)} and ${top.toFixed(2)} amps` })],
+        text: [big(`${vout.toFixed(2)} V out, with ${(top - base).toFixed(2)} A of ripple`),
+          p(empty ? `The current reaches zero and waits for the next cycle. In this state the output depends on the load: a simple duty of ${duty}% no longer means ${(D * VIN).toFixed(1)} V.` : `The current never stops, so the output is just ${duty}% of ${VIN} V. The inductor has to survive a peak of ${top.toFixed(2)} A.`),
+          p(empty ? "A bigger inductor, a higher frequency or more load would keep it flowing." : "Double the frequency and see what it does to the ripple. That is why modern converters are small."),
+          p(el("small", {}, "An ideal converter with a diode: no losses, and a perfectly smooth output."))],
+      };
+    });
+  },
+
+  /* Reflections */
+  "ringing-line"() {
+    const Z = 50;
+    stage([
+      { name: "driver", label: "The driver's own resistance", min: 5, max: 60, value: 15, show: (v) => `${v} Ω` },
+      { name: "series", label: "Resistor added at the driver", min: 0, max: 80, value: 0, show: (v) => `${v} Ω` },
+      { name: "length", label: "Length of the trace", min: 1, max: 40, value: 15, show: (v) => `${v} cm` },
+      { name: "edge", label: "Time the edge takes", min: 0.2, max: 6, step: 0.1, value: 0.6, show: (v) => `${v.toFixed(1)} ns` },
+    ], ({ driver, series, length, edge }) => {
+      const source = driver + series; const delay = length / 15; const span = 20; const n = 801;
+      const bounce = (source - Z) / (source + Z);
+      const step = (t) => Math.min(1, Math.max(0, t / edge));
+      const values = Array.from({ length: n }, (_, i) => {
+        const t = (i / (n - 1)) * span; let v = 0;
+        for (let k = 0; (2 * k + 1) * delay < t && k < 200; k += 1) v += 2 * (Z / (source + Z)) * bounce ** k * step(t - (2 * k + 1) * delay);
+        return v * 3.3;
+      });
+      const top = Math.max(...values);
+      const over = top / 3.3 - 1;
+      const slow = values.findIndex((v) => v > 2.97);
+      const short = edge > 6 * delay;
+      return {
+        image: lines([["signal", values]], { to: span, low: 0, high: 6.6, ticks: [[0, "0 V"], [3.3, "3.3 V"], [6.6, "6.6 V"]], marks: [[3.6, "Safe limit, 3.6 V"]], time: (t) => `${t.toFixed(0)} ns`, label: `Voltage at the receiver, peaking at ${top.toFixed(1)} volts` }),
+        text: [big(over > 0.02 ? `Overshoots by ${percent(over)}, to ${top.toFixed(1)} V` : slow * (span / (n - 1)) > 3 * delay + edge ? "No overshoot, but it climbs in steps" : "A clean edge"),
+          p(over > 0.09 ? `The line is ${Z} Ω and the driver looks like ${source} Ω, so each wave bounces between the ends. Past 3.6 V it can damage the input.` : source > Z + 15 ? "Too much resistance: the line fills up slowly, one bounce at a time." : `Together the driver and resistor make ${source} Ω, close to the line's ${Z} Ω, so the returning wave is absorbed.`),
+          p(short ? "The edge is so slow for this length that the trace hardly behaves as a line at all." : "Now slow the edge down instead. It is the edge that matters, not the clock."),
+          p(el("small", {}, "Ideal 50 Ω line with an open end, and a signal that travels 15 cm in a nanosecond."))],
       };
     });
   },
