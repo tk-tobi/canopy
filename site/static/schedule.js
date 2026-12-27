@@ -21,6 +21,12 @@ export function dueCards(state, today) {
     .map(([id]) => id);
 }
 
+/** A handful of cards for a quick check: what is due, then what was never asked, then the rest. Shuffled within each. */
+export function drawCards(ids, state, count, today, random = Math.random) {
+  const group = (id) => (!state.cards[id] ? 1 : state.cards[id][1] <= today ? 0 : 2);
+  return ids.map((id) => [group(id), random(), id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, count).map(([, , id]) => id);
+}
+
 export const status = (state, id) => state.topics[id]?.s ?? "todo";
 
 /** Topics in the reader's order, leaving out the areas they switched off. */

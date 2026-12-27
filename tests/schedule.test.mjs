@@ -1,7 +1,7 @@
 // The rules of self-pacing. Run with: node --test tests/schedule.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actualPace, buildSession, dayNumber, dueCards, forecast, grade, merge, nextTopic, remaining } from "../site/static/schedule.js";
+import { actualPace, buildSession, dayNumber, drawCards, dueCards, forecast, grade, merge, nextTopic, remaining } from "../site/static/schedule.js";
 
 const res = (id, mins, more = {}) => ({ id, mins, kind: "read", core: false, paid: false, ...more });
 const topic = (more) => ({ needs: [], core: 60, all: 100, res: [], drill: 20, labs: [], ...more });
@@ -26,6 +26,15 @@ test("cards come back later each time, and a miss starts again", () => {
 
 test("due cards come oldest first", () => {
   assert.deepEqual(dueCards(fresh({ cards: { late: [2, 5], today: [0, 10], later: [0, 11] } }), 10), ["late", "today"]);
+});
+
+test("a quick check asks what is due, then what is new, then the rest", () => {
+  const state = fresh({ cards: { known: [3, 40], due: [0, 9], today: [1, 10] } });
+  const ids = ["known", "new", "due", "newer", "today", "gone"];
+  const drawn = drawCards(ids, state, 5, 10);
+  assert.deepEqual(drawn.slice(0, 2).sort(), ["due", "today"]);
+  assert.deepEqual(new Set(drawn.slice(2)), new Set(["new", "newer", "gone"]));
+  assert.equal(drawCards(ids, state, 99, 10).at(-1), "known");
 });
 
 test("the next topic is the first in the plan", () => {

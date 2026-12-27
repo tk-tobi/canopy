@@ -67,9 +67,17 @@ def test_quests_use_real_topics():
 
 def test_every_track_has_a_place_on_the_map():
     names = {track.id for track in LIBRARY.tracks}
-    assert names == set(trees.WIDE) == set(trees.LEAVES) == set(trees.MAIN + trees.BRANCHES + trees.ELECTRICAL)
+    assert names == set(trees.WIDE) == set(trees.LEAVES) == set(sum(trees.PATHS, trees.BRANCHES))
     stored = re.search(r"const TRACKS = \[(.*?)\]", (ROOT / "site/static/store.js").read_text())[1]
     assert re.findall(r'"([\w-]+)"', stored) == [track.id for track in LIBRARY.tracks]
+
+
+def test_every_exam_objective_has_a_topic():
+    goals = [goal for domain in LIBRARY.exam.domains for goal in domain.goals]
+    covered = {goal for topic in TOPICS for goal in topic.ccna}
+    assert len(goals) == len(set(goals)) == 29
+    assert covered == set(goals)
+    assert sum(int(domain.weight.rstrip("%")) for domain in LIBRARY.exam.domains) == 100
 
 
 @pytest.mark.parametrize("lab", PYTHON, ids=by_id)
@@ -125,7 +133,7 @@ def built(tmp_path_factory):
 def test_built_pages_hold_together(built):
     pages = {path: Page(path.read_text()) for path in built.rglob("*.html")}
     parts = (LIBRARY.tracks, TOPICS, LIBRARY.quests, LIBRARY.labs)
-    assert len(pages) == sum(map(len, parts)) + 8  # and the eight pages in the menu, or like them
+    assert len(pages) == sum(map(len, parts)) + 9  # and the nine pages in the menu, or like them
     for path, page in pages.items():
         assert len(page.ids) == len(set(page.ids)), f"{path.name} repeats an id"
         assert page.headings == 1 or path.name in ("session.html",), f"{path.name} has {page.headings} main headings"

@@ -8,6 +8,7 @@
     <p class="crumb"><a href="../index.html">Map</a>{% if track.days %} · Days {{ track.days }} of the 90-day path{% elif track.path %} · {{ track.path }}{% endif %}</p>
     <h1>{{ track.title }}</h1>
     <p class="lead">{{ track.line }}</p>
+    {% if track.topics | selectattr("ccna") | list | length > 1 %}<p>Part of the <a href="../ccna.html">CCNA refresh</a>.</p>{% endif %}
     <p class="tally" data-track="{{ track.id }}">{{ track.topics | length }} topics. About {{ track.topics | sum(attribute="core_mins") | duration }} for the essentials, {{ track.topics | sum(attribute="all_mins") | duration }} for everything.</p>
   </header>
   <div class="drawing">{{ drawing }}</div>

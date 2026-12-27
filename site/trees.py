@@ -28,6 +28,10 @@ LEAVES = {
     "converters": (4, 0.28),
     "hardware": (6, 0.18),
     "firmware": (8, 0.13),
+    "switching": (5, 0.13),
+    "routing": (7, 0.2),
+    "cloudnet": (9, 0.18),
+    "scale": (4, 0.21),
 }
 
 # Where each tree stands on the map: wide screens, then narrow ones.
@@ -36,15 +40,19 @@ WIDE = {
     "production": (980, 285), "solutions": (1190, 118),
     "languages": (140, 575), "data": (415, 548), "adtech": (665, 580), "security": (890, 580),
     "circuits": (1165, 520), "power": (1130, 858), "converters": (850, 880), "hardware": (575, 868), "firmware": (300, 885),
+    "switching": (215, 1195), "routing": (510, 1218), "cloudnet": (815, 1192), "scale": (1110, 1215),
 }
-WIDE_BRANCHES = [("foundations", "languages"), ("backend", "data"), ("data", "adtech"), ("production", "security"), ("solutions", "circuits"), ("firmware", "languages")]
+WIDE_BRANCHES = [("foundations", "languages"), ("backend", "data"), ("data", "adtech"), ("production", "security"), ("solutions", "circuits"), ("firmware", "languages"), ("firmware", "switching"), ("power", "scale")]
 # Shorter names, for where two trees share the width of a phone.
 SHORT = {
     "llm": "LLMs", "production": "Production", "solutions": "Solutions", "data": "Data", "adtech": "Ad tech",
     "converters": "Power electronics", "circuits": "Circuits", "power": "Power",
+    "switching": "Switching", "routing": "Routing", "cloudnet": "Cloud and Linux",
 }
 MAIN = ["foundations", "backend", "llm", "agents", "production", "solutions"]
 ELECTRICAL = ["circuits", "power", "converters", "hardware", "firmware"]
+NETWORK = ["switching", "routing", "cloudnet", "scale"]
+PATHS = [MAIN, ELECTRICAL, NETWORK]
 BRANCHES = ["data", "security", "adtech", "languages"]
 
 
@@ -166,12 +174,12 @@ def scene(tracks, places, paths, size, scale, href, name) -> str:
 
 def wide_map(tracks, href) -> str:
     paths = [("branch", curve(WIDE[a], WIDE[b], upright=a != "data")) for a, b in WIDE_BRANCHES]
-    paths += [("main", curve(WIDE[a], WIDE[b], upright=a == "circuits")) for row in (MAIN, ELECTRICAL) for a, b in zip(row, row[1:])]
-    return scene(tracks, WIDE, paths, (1310, 1050), 1.0, href, "wide")
+    paths += [("main", curve(WIDE[a], WIDE[b], upright=a == "circuits")) for row in PATHS for a, b in zip(row, row[1:])]
+    return scene(tracks, WIDE, paths, (1310, 1398), 1.0, href, "wide")
 
 
 def tall_map(tracks, href) -> str:
-    order = MAIN + BRANCHES + ELECTRICAL
+    order = MAIN + BRANCHES + ELECTRICAL + NETWORK
     places, y = {}, 0.0
     counts = {track.id: len(track.topics) for track in tracks}
     for i, name in enumerate(order):
@@ -179,5 +187,5 @@ def tall_map(tracks, href) -> str:
         y += r + (18 if i == 0 else 26)
         places[name] = (118 if i % 2 == 0 else 282, round(y))
         y += r * 0.62
-    paths = [("main" if {a, b} <= set(MAIN) or {a, b} <= set(ELECTRICAL) else "branch", curve(places[a], places[b], upright=True)) for a, b in zip(order, order[1:])]
+    paths = [("main" if any({a, b} <= set(row) for row in PATHS) else "branch", curve(places[a], places[b], upright=True)) for a, b in zip(order, order[1:])]
     return scene(tracks, places, paths, (400, round(y + 100)), 0.82, href, "tall")

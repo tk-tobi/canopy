@@ -12,6 +12,7 @@
       <a class="button quiet" id="testout" href="#remember">I know this already</a>
       <button type="button" class="link" id="reset" hidden>Set back to not started</button>
       <span class="soft">{{ topic.core_mins | duration }} for the essentials</span>
+      {% if topic.ccna %}<a class="soft" href="../ccna.html">CCNA {{ topic.ccna | join(", ") }}</a>{% endif %}
     </div>
   </header>
 
