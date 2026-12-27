@@ -1,5 +1,6 @@
 """The things a learner does, start to finish."""
 
+import ipaddress
 import json
 import re
 
@@ -11,7 +12,7 @@ TODAY = "Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 8640
 def test_first_visit(page, base_url):
     page.goto(base_url)
     expect(page.get_by_role("heading", level=1)).to_have_text("Everything you want to learn, on one map")
-    expect(page.locator(".map.wide .plot")).to_have_count(15)
+    expect(page.locator(".map.wide .plot")).to_have_count(19)
     expect(page.locator("#next")).to_contain_text("Starts with Python")
     expect(page.locator(".due")).to_be_hidden()
     page.locator(".map.wide .plot").first.click()
@@ -115,6 +116,7 @@ def test_find(page, base_url):
 
 def test_library_filters(page, base_url):
     page.goto(f"{base_url}library.html?max=10&free=1")
+    expect(page.locator("#count")).to_contain_text(" of ")  # filtered
     shown = page.locator("#shelf > li:visible")
     assert 10 < shown.count() < 200
     assert all(int(li.get_attribute("data-mins")) <= 10 for li in shown.all())
@@ -187,11 +189,46 @@ def test_damaged_storage_is_survived(page, base_url):
 def test_an_old_plan_keeps_its_place(page, start_with, saved):
     """Workshop became the five electrical areas. Its topics kept their names, so ticks carry over."""
     start_with("plan.html", topics={"battery": {"s": "done", "at": 5}}, plan={"order": ["workshop", "foundations"], "off": ["workshop"]})
-    expect(page.locator("#order li")).to_have_count(15)
+    expect(page.locator("#order li")).to_have_count(19)
     expect(page.locator("#order li").nth(0)).to_contain_text("Circuits and signals")
     expect(page.locator("#order li.off")).to_have_count(5)
     page.goto(page.url.replace("plan.html", "track/converters.html"))
     expect(page.locator('.topics [data-topic="battery"]')).to_have_attribute("data-state", "done")
+
+
+def test_ten_ccna_questions(page, base_url, saved):
+    """Works with nothing learned, points at what was missed, and feeds the reviews."""
+    page.goto(f"{base_url}ccna.html")
+    page.locator("#ask").click()
+    for i in range(10):
+        page.locator(".reveal").click()
+        page.locator(".missed" if i == 0 else ".knew").click()
+    page.locator(".reveal").click()
+    page.locator(".knew").click()
+    expect(page.locator("#ccna .front")).to_have_text("You knew 9 of 10.")
+    expect(page.locator("#ccna .links li")).to_have_count(1)
+    assert len(saved()["cards"]) == 10
+    page.get_by_role("button", name="Ask me ten more").click()
+    expect(page.locator("#ccna .count")).to_contain_text("1 of 10")
+
+
+def test_subnetting_drill(page, base_url, saved):
+    """Answers worked out here, without the page's own arithmetic."""
+    page.goto(f"{base_url}lab/subnet-drill.html")
+    page.get_by_label("Networks and ranges").check()
+    for n in range(1, 6):
+        ask = page.locator(".ask").inner_text()
+        network = ipaddress.ip_network(re.search(r"[\d.]+/\d+", ask)[0], strict=False)
+        first, last = network.network_address, network.broadcast_address
+        answer = {"network": first, "broadcast": last, "first": first + 1, "last": last - 1}[re.search("network|broadcast|first|last", ask)[0]]
+        page.locator("#answer").fill(str(answer))
+        page.keyboard.press("Enter")
+        expect(page.locator(".words .score")).to_contain_text(f"{n} in a row")
+        page.keyboard.press("Enter")
+    assert saved()["labs"]["subnet-drill"]["ok"] == 1
+    page.locator("#answer").fill("1.2.3.4")
+    page.keyboard.press("Enter")
+    expect(page.locator(".words .score")).to_contain_text("Not quite")
 
 
 def test_theme_is_remembered(page, base_url):

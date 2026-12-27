@@ -71,6 +71,7 @@ class Topic:
     drill_mins: int = 0
     cards: list[Card] = field(default_factory=list)
     labs: list[Lab] = field(default_factory=list)
+    ccna: list[str] = field(default_factory=list)  # The exam objectives it covers, such as 2.1.
 
     @property
     def core_mins(self) -> int:
@@ -142,6 +143,8 @@ def read_topic(title: str, lines: list[str], track: Track, where: str) -> Topic:
     for line in filter(None, map(str.strip, lines)):
         if line.startswith("Needs: "):
             topic.needs = split_list(line[7:])
+        elif line.startswith("CCNA: "):
+            topic.ccna = split_list(line[6:])
         elif line.startswith("- [ ] "):
             topic.can.append(line[6:])
         elif line.startswith("- ["):
@@ -179,6 +182,36 @@ def read_track(path: Path) -> Track:
             track.line = line[6:]
     track.topics = [read_topic(title, lines, track, path.name) for title, lines in rest]
     return track
+
+
+@dataclass
+class Domain:
+    title: str
+    weight: str = ""
+    goals: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
+class Exam:
+    title: str
+    facts: dict[str, str]
+    domains: list[Domain]
+
+
+def read_exam(path: Path) -> Exam:
+    (_, intro), *rest = sections(path.read_text(encoding="utf-8"))
+    facts = dict(line.split(": ", 1) for line in intro[1:] if line)
+    domains = []
+    for title, lines in rest:
+        domain = Domain(heading(title, path.name)[1])
+        for line in filter(None, map(str.strip, lines)):
+            name, _, value = line.removeprefix("- ").partition(": ")
+            if name == "Weight":
+                domain.weight = value
+            else:
+                domain.goals[name] = value
+        domains.append(domain)
+    return Exam(intro[0].removeprefix("# "), facts, domains)
 
 
 def read_quests(path: Path) -> list[Quest]:
@@ -235,6 +268,7 @@ def read_lab(path: Path) -> Lab:
 class Library:
     tracks: list[Track]
     labs: list[Lab]
+    exam: Exam
 
     def __post_init__(self) -> None:
         self.topics = {topic.id: topic for track in self.tracks for topic in track.topics}
@@ -247,7 +281,7 @@ def load(root: Path = CONTENT) -> Library:
     for quest in read_quests(root / "quests.md"):
         by_id[quest.track].quests.append(quest)
     labs = [read_lab(path) for path in sorted((root / "labs").glob("*.md"))]
-    library = Library(tracks, sorted(labs, key=lambda lab: (lab.kind == "sim", lab.title)))
+    library = Library(tracks, sorted(labs, key=lambda lab: (lab.kind == "sim", lab.title)), read_exam(root / "ccna.md"))
     for lab in library.labs:
         library.topics[lab.topic].labs.append(lab)
     return library

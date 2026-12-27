@@ -1,6 +1,6 @@
 // Saved progress: one JSON value in this browser, and nothing anywhere else.
 const KEY = "canopy";
-const TRACKS = ["foundations", "backend", "llm", "agents", "production", "solutions", "data", "security", "adtech", "languages", "circuits", "power", "converters", "hardware", "firmware"];
+const TRACKS = ["foundations", "backend", "llm", "agents", "production", "solutions", "data", "security", "adtech", "languages", "circuits", "power", "converters", "hardware", "firmware", "switching", "routing", "cloudnet", "scale"];
 // Areas that were split up later. Saved plans may still use the old name.
 const SPLIT = { workshop: ["circuits", "power", "converters", "hardware", "firmware"] };
 

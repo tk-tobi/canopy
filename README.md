@@ -1,6 +1,6 @@
 # Canopy
 
-My skill tree, made explorable. A self-paced path through software, data, agents, cloud, security and electrical engineering: hand-picked resources, labs that run in the browser, and questions that come back before you forget them.
+My skill tree, made explorable. A self-paced path through software, data, agents, cloud, security, networks and electrical engineering: hand-picked resources, labs that run in the browser, and questions that come back before you forget them.
 
 **https://tk-tobi.github.io/canopy/**
 
@@ -8,10 +8,10 @@ Each area is a tree seen from above and each topic is a leaf. Learn a topic and 
 
 ## What is in it
 
-- **166 topics in 15 areas.** The main path is a [90-day Forward Deployed Engineer roadmap](https://www.instagram.com/rohak_arya/): foundations, backend, LLMs, agents, production, solutions. An electrical path covers circuits, power engineering, power electronics, hardware and firmware. Four branches cover data platforms, security, ad tech and languages.
-- **600 resources**, each with a reason to use it and an honest time.
-- **48 labs.** 24 in Python, 10 in SQL, 14 to play with. Nothing to install.
-- **22 quests**, which are projects with a clear finish.
+- **213 topics in 19 areas.** The main path is a [90-day Forward Deployed Engineer roadmap](https://www.instagram.com/rohak_arya/): foundations, backend, LLMs, agents, production, solutions. An electrical path covers circuits, power engineering, power electronics, hardware and firmware. A network path covers every CCNA v2.0 objective, then cloud and Linux networking, BGP, data centre fabrics and industrial networks. Four branches cover data platforms, security, ad tech and languages.
+- **809 resources**, each with a reason to use it and an honest time.
+- **65 labs.** 34 in Python, 12 in SQL, 19 to play with. Nothing to install.
+- **27 quests**, which are projects with a clear finish.
 
 ## Going at your own pace
 
@@ -19,6 +19,7 @@ Each area is a tree seen from above and each topic is a leaf. Learn a topic and 
 - **Test out.** Answer a topic's three questions and mark it as learned.
 - **Plan.** Set your hours and order. Dates count from today, so nothing is ever overdue.
 - **Review.** Questions return after 1, 3, 7, 16, 35 and 90 days.
+- **CCNA refresh.** Ten questions at a time from every CCNA topic, whether or not you have been through it here.
 
 Progress lives in your browser. There is no account and no tracking. **Plan** has a link for moving it to another computer, a backup, and an export of your notes as Markdown.
 
@@ -48,6 +49,7 @@ All the content is Markdown in [`content/`](content/). A typo in the format stop
 ```markdown
 ## topic-id: Title
 Needs: another-topic, and-another
+CCNA: 2.1, 2.2
 Why it matters, in a sentence or two.
 
 - [ ] Something you will be able to do (three of these)
@@ -58,6 +60,8 @@ Drill 45m: One exercise, using real work where possible.
 Q: A question? (three of these)
 A: Its answer.
 ```
+
+The `CCNA` line is optional. It ties a topic to the exam objectives listed in [`content/ccna.md`](content/ccna.md), and a test checks that every objective has a topic.
 
 **A lab** is a file in [`content/labs/`](content/labs/). Copy one that is close. The tests fail if its solution does not pass or its starting point already does.
 

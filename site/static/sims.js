@@ -1,5 +1,5 @@
 // The interactive labs. Each is a few controls, a drawing, and a sentence that says what happened.
-import { $, el } from "./app.js";
+import { $, el, plural } from "./app.js";
 import { save } from "./store.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -528,6 +528,228 @@ const sims = {
         el("p", { class: "key" }, el("span", { class: "k-wave" }, "The real signal"), el("span", { class: "k-dot" }, "Samples"), ...(enough ? [] : [el("span", { class: "k-ghost" }, "What the samples seem to show")]))],
         text: [big(enough ? "The samples describe the real signal" : rate === 2 * signal || seen === 0 ? "The samples show almost nothing" : `The samples look like a ${seen} Hz wave`),
           p(enough ? `${rate} is more than twice ${signal}, so only one wave fits these points.` : `To capture ${signal} Hz you need more than ${2 * signal} samples a second. Once recorded, the false wave cannot be told apart from a real one, so filter before you sample.`)],
+      };
+    });
+  },
+
+  /* Subnetting practice */
+  "subnet-drill"() {
+    const dotted = (n) => [24, 16, 8, 0].map((shift) => Math.floor(n / 2 ** shift) % 256).join(".");
+    const int = (max) => Math.floor(Math.random() * max);
+    const KINDS = {
+      range: () => {
+        const prefix = 9 + int(22); const block = 2 ** (32 - prefix);
+        const address = [10, 172, 192][int(3)] * 2 ** 24 + int(2 ** 24);
+        const network = Math.floor(address / block) * block; const last = network + block - 1;
+        const [what, answer] = [["network address", network], ["broadcast address", last], ["first usable address", network + 1], ["last usable address", last - 1]][int(4)];
+        const octet = Math.ceil(prefix / 8); const step = 2 ** (octet * 8 - prefix);
+        return { ask: `What is the ${what} of the subnet that holds ${dotted(address)}/${prefix}?`, answer: dotted(answer), hint: "such as 10.0.0.0",
+          why: `A /${prefix} moves in steps of ${step} in octet ${octet}. This one runs from ${dotted(network)} to ${dotted(last)}.` };
+      },
+      mask: () => {
+        const prefix = 9 + int(22); const mask = 2 ** 32 - 2 ** (32 - prefix); const wild = int(2);
+        return { ask: `Write /${prefix} as a ${wild ? "wildcard" : "subnet"} mask.`, answer: dotted(wild ? 2 ** 32 - 1 - mask : mask), hint: "such as 255.0.0.0",
+          why: `The subnet mask is ${dotted(mask)}. Take each number from 255 for the wildcard, ${dotted(2 ** 32 - 1 - mask)}.` };
+      },
+      size: () => {
+        const count = int(2); const prefix = 18 + int(count ? 13 : 12); const room = 2 ** (32 - prefix) - 2;
+        if (count) return { ask: `How many usable addresses are in a /${prefix}?`, answer: String(room), hint: "a number", why: `${32 - prefix} bits are left for hosts. 2 to the power of ${32 - prefix} is ${room + 2}, minus the network and the broadcast.` };
+        const least = 2 ** (31 - prefix) - 1; const hosts = least + int(room - least + 1);
+        return { ask: `What is the longest prefix that still holds ${hosts} hosts?`, answer: `/${prefix}`, hint: "such as /24", why: `A /${prefix} holds ${room}. A /${prefix + 1} holds only ${least - 1}.` };
+      },
+    };
+    const names = Object.keys(KINDS);
+    let kind = "mix"; let question; let since; let run = 0; let best = 0; let answered = false;
+    const input = el("input", { type: "text", id: "answer", autocomplete: "off", spellcheck: "false", inputmode: "text" });
+    const label = el("label", { for: "answer", class: "ask" });
+    const go = el("button", { class: "button" }, "Check");
+    const words = el("div", { class: "words", role: "status" });
+    const panel = el("form", { class: "controls", submit: (event) => event.preventDefault() }, el("fieldset", { class: "choice" }, el("legend", {}, "Practise"),
+      ...[["mix", "A mix"], ["range", "Networks and ranges"], ["mask", "Masks and wildcards"], ["size", "Sizes"]].map(([value, text]) =>
+        el("label", {}, el("input", { type: "radio", name: "kind", value, checked: value === kind, change: () => { kind = value; next(); } }), el("span", {}, text)))));
+    function next() {
+      question = KINDS[kind === "mix" ? names[int(names.length)] : kind]();
+      answered = false; since = performance.now();
+      label.textContent = question.ask; input.value = ""; input.placeholder = question.hint; input.readOnly = false; go.textContent = "Check";
+      words.replaceChildren(big(`${run} in a row`), p(best ? `Your best is ${best}. ` : "", "Type the answer and press Enter."));
+    }
+    function check(event) {
+      event.preventDefault();
+      if (answered) { next(); input.focus(); return; }
+      const given = input.value.replace(/\s|,/g, "");
+      if (!given) return;
+      const right = given.replace(/^\//, "") === question.answer.replace(/^\//, "");
+      const seconds = Math.round((performance.now() - since) / 1000);
+      run = right ? run + 1 : 0; best = Math.max(best, run); answered = true;
+      input.readOnly = true; go.textContent = "Next";
+      if (run === 5) save((s) => { (s.labs[id] ??= {}).ok = 1; });
+      words.replaceChildren(big(right ? `Right, in ${plural(seconds, "second")}. ${run} in a row` : `Not quite. It is ${question.answer}`), p(question.why), p(el("small", {}, "Press Enter for the next one.")));
+    }
+    place.replaceChildren(panel, el("form", { class: "picture ask-form", submit: check }, label, input, go), words);
+    next();
+  },
+
+  /* Spanning tree */
+  "blocked-port"() {
+    const SPOTS = { A: [90, 56], B: [390, 56], C: [90, 254], D: [390, 254] };
+    const ABOUT = { A: "distribution", B: "distribution", C: "access, oldest", D: "access" };
+    const MAC = { C: 1, D: 2, A: 3, B: 4 }; // the oldest switch has the lowest address
+    const LINKS = [["A", "B", 2], ["A", "C", 4], ["A", "D", 4], ["B", "C", 4], ["B", "D", 4]];
+    stage([
+      { name: "root", label: "Who should be the root?", value: "nobody", options: [["nobody", "Leave every priority alone"], ["A", "Give A the lowest priority"], ["B", "Give B the lowest priority"]] },
+      { name: "cut", label: "Cut a cable", value: "none", options: [["none", "None"], ["AB", "A to B"], ["AC", "A to C"], ["AD", "A to D"]] },
+    ], ({ root, cut }) => {
+      const bid = (s) => (s === root ? 0 : 100) + MAC[s];
+      const links = LINKS.filter(([a, b]) => a + b !== cut);
+      const switches = Object.keys(SPOTS);
+      const top = switches.reduce((a, b) => (bid(a) < bid(b) ? a : b));
+      const far = { [top]: 0 };
+      for (let i = 0; i < 4; i += 1) for (const [a, b, cost] of links) for (const [x, y] of [[a, b], [b, a]]) if (far[x] != null) far[y] = Math.min(far[y] ?? Infinity, far[x] + cost);
+      const uplink = {};
+      for (const s of switches) if (s !== top) {
+        const choices = links.filter((l) => l.includes(s)).map((l) => { const other = l[0] === s ? l[1] : l[0]; return { l, cost: far[other] + l[2], bid: bid(other) }; });
+        uplink[s] = choices.sort((a, b) => a.cost - b.cost || a.bid - b.bid)[0].l;
+      }
+      const open = links.filter((l) => uplink[l[0]] === l || uplink[l[1]] === l);
+      const shut = links.filter((l) => !open.includes(l)).map((l) => {
+        const [a, b] = l; const loser = far[a] - far[b] || bid(a) - bid(b);
+        return { l, at: loser > 0 ? a : b, other: loser > 0 ? b : a };
+      });
+      const walk = (from, to, seen = [from]) => (from === to ? seen : open.filter((l) => l.includes(from)).map((l) => (l[0] === from ? l[1] : l[0])).filter((s) => !seen.includes(s)).map((s) => walk(s, to, [...seen, s])).find(Boolean));
+      const path = walk("A", "B");
+      const onPath = ([a, b]) => path.some((s, i) => (s === a && path[i + 1] === b) || (s === b && path[i + 1] === a));
+      const text = (x, y, words, cls) => Object.assign(svg("text", { x, y, class: cls }), { textContent: words });
+      const image = svg("svg", { viewBox: "0 0 480 300", class: "chart small", role: "img", "aria-label": `${top} is the root. ${shut.map((s) => `The port on ${s.at} towards ${s.other} is blocked.`).join(" ")}` },
+        ...LINKS.map((l) => {
+          const [[x1, y1], [x2, y2]] = [SPOTS[l[0]], SPOTS[l[1]]];
+          const blocked = shut.find((s) => s.l === l);
+          const line = svg("line", { x1, y1, x2, y2, class: !links.includes(l) ? "cable gone" : blocked ? "cable shut" : onPath(l) ? "cable busy" : "cable" });
+          if (!blocked) return line;
+          const [from, to] = [SPOTS[blocked.at], SPOTS[blocked.other]]; const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+          const [x, y] = [0, 1].map((i) => from[i] + ((to[i] - from[i]) * (l[0] + l[1] === "AB" ? 98 : 62)) / length);
+          return svg("g", {}, line, svg("path", { class: "cross", d: `M${x - 8} ${y - 8}l16 16m0 -16l-16 16` }));
+        }),
+        text(240, 42, cut === "AB" ? "cut" : "10 Gb/s", "middle strong"),
+        ...switches.map((s) => svg("g", {}, svg("rect", { class: s === top ? "node hot" : "node", x: SPOTS[s][0] - 78, y: SPOTS[s][1] - 34, width: 156, height: 68, rx: 14 }),
+          text(SPOTS[s][0], SPOTS[s][1] - 2, `${s}${s === top ? ", root" : ""}`, "middle switch"), text(SPOTS[s][0], SPOTS[s][1] + 20, ABOUT[s], "middle"))));
+      return {
+        image: [image, key(["k-busy", "Carries traffic from A to B"], ["k-cable", "Forwarding"], ["k-shut", "Blocked at the cross"])],
+        text: [big(`${top} is the root, and ${plural(shut.length, "port")} ${shut.length === 1 ? "is" : "are"} blocked`),
+          p(path.length > 2 && cut !== "AB" ? `Your fast link between A and B is switched off. Traffic goes ${path.join(" to ")}, over slower links and through an access switch.` : path.length > 2 ? (root === "nobody" ? `That cable was already blocked, so nothing changes. Traffic between A and B still goes ${path.join(" to ")}.` : `With that cable gone, traffic between A and B goes ${path.join(" to ")}. A blocked port opened to make that possible.`) : "Traffic between A and B takes the fast link, as you meant it to."),
+          p(root === "nobody" ? "Nobody chose a root, so the lowest MAC address won. That is usually the oldest switch you own." : `${root} wins because priority is compared before the MAC address.`),
+          p(el("small", {}, "Costs: 2 for 10 Gb/s and 4 for 1 Gb/s. A tie goes to the neighbour with the lower bridge ID."))],
+      };
+    });
+  },
+
+  /* Wi-Fi channels */
+  "channel-plan"() {
+    const PLACES = Array.from({ length: 12 }, (_, i) => [(i % 4) * 15 + 7.5 + (Math.floor(i / 4) % 2 ? 3 : -3), Math.floor(i / 4) * 15 + 7.5]);
+    const CHOICES = {
+      "2-20": [1, ["1", "6", "11"]], "2-40": [2, ["3"]],
+      "5-20": [1, ["36", "40", "44", "48", "149", "153", "157", "161", "165"]], "5-40": [2, ["38", "46", "151", "159"]], "5-80": [4, ["42", "155"]],
+    };
+    const RADAR = { "5-20": ["52", "56", "60", "64", "100", "104", "108", "112", "116", "120", "124", "128", "132", "136", "140", "144"], "5-40": ["54", "62", "102", "110", "118", "126", "134", "142"], "5-80": ["58", "106", "122", "138"] };
+    stage([
+      { name: "band", label: "Band and channel width", value: "2-20", options: [["2-20", "2.4 GHz, 20 MHz"], ["2-40", "2.4 GHz, 40 MHz"], ["5-20", "5 GHz, 20 MHz"], ["5-40", "5 GHz, 40 MHz"], ["5-80", "5 GHz, 80 MHz"]] },
+      { name: "radar", label: "Channels shared with radar", value: "no", options: [["no", "Avoid them"], ["yes", "Use them"]] },
+      { name: "reach", label: "How far access points hear each other", min: 10, max: 60, step: 2, value: 34, show: (v) => `${v} m` },
+    ], ({ band, radar, reach }) => {
+      const [width, plain] = CHOICES[band];
+      const channels = radar === "yes" ? [...plain, ...(RADAR[band] ?? [])] : plain;
+      const near = PLACES.map(([x, y]) => PLACES.map(([a, b], j) => [Math.hypot(x - a, y - b), j]).filter(([d]) => d > 0 && d <= reach).map(([, j]) => j));
+      const chosen = Array(12).fill(null);
+      const clashes = (i, c) => near[i].filter((j) => chosen[j] === c).length;
+      for (let round = 0; round < 6; round += 1) for (let i = 0; i < 12; i += 1) {
+        const used = (c) => chosen.filter((x) => x === c).length;
+        chosen[i] = null;
+        chosen[i] = channels.reduce((best, c) => (clashes(i, c) < clashes(i, best) || (clashes(i, c) === clashes(i, best) && used(c) < used(best)) ? c : best));
+      }
+      const shares = PLACES.map((_, i) => 1 / (1 + clashes(i, chosen[i])));
+      const speed = Math.round((shares.reduce((a, b) => a + b, 0) / 12) * 100 * width);
+      const alone = shares.filter((s) => s === 1).length;
+      const X = (x) => 40 + x * 11; const Y = (y) => 30 + y * 8;
+      const pairs = PLACES.flatMap((_, i) => near[i].filter((j) => j > i && chosen[j] === chosen[i]).map((j) => [i, j]));
+      const image = svg("svg", { viewBox: "0 0 760 420", class: "chart", role: "img", "aria-label": `Twelve access points, ${pairs.length} pairs in each other's way` },
+        ...pairs.map(([i, j]) => svg("line", { class: "clash", x1: X(PLACES[i][0]), y1: Y(PLACES[i][1]), x2: X(PLACES[j][0]), y2: Y(PLACES[j][1]) })),
+        ...PLACES.map(([x, y], i) => svg("g", { "data-tip": `Channel ${chosen[i]}: gets ${percent(shares[i])} of the time` },
+          svg("circle", { class: shares[i] === 1 ? "node" : "node hot", cx: X(x), cy: Y(y), r: 27 }), Object.assign(svg("text", { x: X(x), y: Y(y) + 6, class: "middle switch" }), { textContent: chosen[i] }))));
+      return {
+        image: [image, key(["k-clash", "Same channel and close enough to hear, so they take turns"])],
+        text: [big(`About ${speed} Mb/s for each access point`),
+          p(`${channels.length === 1 ? "There is room for only one channel this wide." : `There are ${channels.length} channels that do not overlap.`} ${alone === 12 ? "Every access point has the air to itself." : alone ? `${alone} of 12 have the air to themselves, and the rest wait for each other.` : "Every one of them has to wait for a neighbour."}`),
+          p(alone === 12 ? (width === 1 ? "There are channels to spare, so wider ones are worth a try." : "This works while there are enough channels. Let them hear further, and watch it change.") : width > 1 ? "A wider channel is faster only when nobody else is on it. In a busy building, narrow ones often win." : "Turning the power down is a real fix: they hear less of each other, and share less."),
+          p(el("small", {}, "Assumes 100 Mb/s of useful speed for each 20 MHz, everyone busy, and US channels. Access points using radar channels must leave when they detect radar."))],
+      };
+    });
+  },
+
+  /* One TCP connection */
+  "long-fat-pipe"() {
+    const size = (bytes) => (bytes >= 2 ** 20 ? `${bytes / 2 ** 20} MB` : `${bytes / 1024} KB`);
+    const rate = (mbps) => (mbps >= 1000 ? `${Number((mbps / 1000).toFixed(1))} Gb/s` : mbps >= 10 ? `${Math.round(mbps)} Mb/s` : `${mbps.toFixed(1)} Mb/s`);
+    stage([
+      { name: "link", label: "The link", value: "1000", options: [["100", "100 Mb/s"], ["1000", "1 Gb/s"], ["10000", "10 Gb/s"]] },
+      { name: "delay", label: "Round trip", min: 1, max: 200, value: 80, show: (v) => `${v} ms` },
+      { name: "window", label: "Largest window", min: 16, max: 26, value: 20, show: (v) => size(2 ** v) },
+      { name: "loss", label: "Packets lost", value: "0", options: [["0", "None"], ["0.00001", "1 in 100,000"], ["0.001", "1 in 1,000"], ["0.01", "1 in 100"]] },
+      { name: "count", label: "Connections at once", min: 1, max: 16, value: 1 },
+    ], ({ link, delay, window, loss, count }) => {
+      const capacity = Number(link); const lost = Number(loss); const MSS = 1460;
+      const limits = (ms) => ({ link: capacity, window: (count * 2 ** window * 8) / (ms / 1000) / 1e6, loss: lost ? (count * MSS * 8 * 1.22) / ((ms / 1000) * Math.sqrt(lost)) / 1e6 : Infinity });
+      const speed = (ms) => Math.min(...Object.values(limits(ms)));
+      const now = limits(delay); const got = speed(delay);
+      const why = got === now.link ? "link" : got === now.window ? "window" : "loss";
+      const need = (capacity * 1e6 * delay) / 8000 / count;
+      const minutes = (100e9 * 8) / (got * 1e6) / 60;
+      const time = minutes < 90 ? plural(Math.max(1, Math.round(minutes)), "minute") : minutes < 2880 ? `${(minutes / 60).toFixed(1)} hours` : `${Math.round(minutes / 1440)} days`;
+      const curve = Array.from({ length: 400 }, (_, i) => speed((i / 399) * 200));
+      const image = lines([["signal", curve]], { to: 200, low: 0, high: capacity * 1.12, ticks: [[0, "0"], [capacity / 2, rate(capacity / 2)], [capacity, rate(capacity)]], time: (ms) => `${Math.round(ms)} ms`, label: `Speed against round trip time. At ${delay} milliseconds it is ${rate(got)}` });
+      image.append(svg("circle", { class: "dot", cx: 74 + (delay / 200) * 674, cy: 232 - (got / (capacity * 1.12)) * 220, r: 7 }));
+      const row = (name, value) => [name, value === Infinity ? "no limit" : rate(value)];
+      return {
+        image: [image, dataTable(["What limits it", "To"], [row("The link", now.link), row("The window", now.window), row("Lost packets", now.loss)])],
+        text: [big(`${rate(got)}. ${{ link: "The link is full", window: "The window is the limit", loss: "Lost packets are the limit" }[why]}`),
+          p(`Copying 100 GB takes about ${time}. `, { link: "Nothing you change on the servers will help now.", window: `TCP sends ${size(2 ** window)} and then waits ${delay} ms to hear back. To fill this link it would need about ${need < 2 ** 20 ? `${Math.ceil(need / 1024)} KB` : `${Math.ceil(need / 2 ** 20)} MB`}${count > 1 ? " for each connection" : ""}.`, loss: "TCP reads each loss as a full network and slows down. More distance makes the recovery slower too." }[why]),
+          p(count > 1 ? "Each connection has a window of its own, which is why copying tools open several." : "Now try more connections, and see which limits move."),
+          p(el("small", {}, "The line shows this set-up at every distance. Loss uses the Mathis formula, which describes older TCP. CUBIC and BBR cope better."))],
+      };
+    });
+  },
+
+  /* Queues */
+  "voice-and-backups"() {
+    const LINK = 10; // Mb/s, so 10 kilobits each millisecond
+    stage([
+      { name: "queue", label: "On the router", value: "one", options: [["one", "One queue for everything"], ["voice", "Voice always goes first"], ["smart", "A smart queue that keeps itself short"]] },
+      { name: "load", label: "The backup sends", min: 0, max: 20, step: 1, value: 12, show: (v) => `${v} Mb/s` },
+      { name: "buffer", label: "Room in the queue", min: 20, max: 1000, step: 20, value: 400, show: (v) => `${v} ms of data` },
+    ], ({ queue, load, buffer }) => {
+      const random = randomFrom(5); const room = buffer * LINK;
+      let waiting = 0; let sent = 0; let lost = 0; let voiceLost = 0; let voiceSent = 0; let burst = 1;
+      const delays = [];
+      for (let ms = 0; ms < 10000; ms += 1) {
+        if (ms % 100 === 0) burst = 0.6 + random() * 0.8; // backups arrive in lumps
+        const arriving = ms > 2000 && ms < 8000 ? load * burst : 0;
+        const limit = queue === "smart" ? Math.min(room, 8 * LINK) : room;
+        const taken = Math.min(arriving, limit - waiting + LINK);
+        sent += arriving; lost += arriving - taken;
+        waiting = Math.max(0, waiting + taken - LINK);
+        if (ms % 20 === 0) {
+          voiceSent += 1;
+          const full = queue === "one" && waiting >= room - 0.5 && random() < Math.max(0, 1 - LINK / Math.max(load * burst, LINK));
+          if (full) voiceLost += 1;
+          delays.push(queue === "one" ? waiting / LINK + 0.2 : 0.2 + (waiting > 0 ? 1.2 : 0)); // a packet already leaving must finish first
+        }
+      }
+      const worst = Math.max(...delays); const top = Math.max(200, Math.ceil(worst / 200) * 200);
+      const dropped = sent ? lost / sent : 0;
+      return {
+        image: [lines([["signal", delays]], { to: 10, low: 0, high: top, ticks: [[0, "0 ms"], [top / 2, `${top / 2} ms`], [top, `${top} ms`]], marks: [[150, "A call gets awkward, 150 ms"]], time: (s) => `${s.toFixed(1)} s`, label: `How long each voice packet waits, at worst ${Math.round(worst)} milliseconds` })],
+        text: [big(worst > 150 ? `The call waits up to ${Math.round(worst)} ms` : `The call waits ${worst < 10 ? `${worst.toFixed(1)} ms` : `${Math.round(worst)} ms`} at most`),
+          p(`The backup runs from 2 to 8 seconds. ${queue === "one" ? (load > LINK ? "It sends more than the link can carry, so the queue fills and every voice packet stands behind it." : "It mostly fits, so the queue stays short. Send more than 10 Mb/s and see.") : queue === "voice" ? "Voice skips the queue, so the backup waits instead. It needs a limit in real life, or anything marked as voice could starve the rest." : "It drops a little of the backup early, so TCP slows down before a queue can build."}`),
+          p(`${dropped > 0.001 ? `${percent(dropped)} of the backup is dropped and sent again.` : "None of the backup is dropped."} ${voiceLost ? `${percent(voiceLost / voiceSent)} of the voice packets are lost.` : ""} ${queue === "one" && load > LINK ? "Try a smaller queue: less delay, more loss." : ""}`),
+          p(el("small", {}, "Simulated. This backup never slows down, which a real one would."))],
       };
     });
   },

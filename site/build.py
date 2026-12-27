@@ -76,6 +76,7 @@ def catalog(library: content.Library) -> dict:
                 "title": t.title,
                 "track": t.track.id,
                 "needs": t.needs,
+                **({"ccna": t.ccna} if t.ccna else {}),
                 "core": t.core_mins,
                 "all": t.all_mins,
                 "can": [content.short_id(t.id, c) for c in t.can],
@@ -112,7 +113,7 @@ def build(out: Path = OUT) -> Path:
     page("index.html", "home.html",
          wide=Markup(trees.wide_map(library.tracks, lambda t: f"track/{t.id}.html")),
          tall=Markup(trees.tall_map(library.tracks, lambda t: f"track/{t.id}.html")))
-    for name in ("session", "review", "plan", "library", "labs", "about"):
+    for name in ("session", "review", "plan", "library", "labs", "about", "ccna"):
         page(f"{name}.html", f"{name}.html")
     page("404.html", "404.html")
 

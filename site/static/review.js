@@ -9,6 +9,7 @@ export async function runCards(place, ids, done) {
   const queue = ids.filter((id) => texts[id]).map((id) => ({ id, again: false }));
   let asked = 0;
   let knewFirst = 0;
+  const missed = new Set(); // topics, for whoever asked
   let total = queue.length;
 
   function keys(event) {
@@ -25,13 +26,14 @@ export async function runCards(place, ids, done) {
     if (!card.again) {
       save((s) => { s.cards[card.id] = grade(s.cards[card.id], knew, dayNumber()); });
       knewFirst += knew;
+      if (!knew) missed.add(texts[card.id].topic);
     }
     if (!knew) { queue.push({ id: card.id, again: true }); total += 1; }
     asked += 1;
     show();
   }
   function show() {
-    if (!queue.length) { removeEventListener("keydown", keys); return done({ asked: ids.length, knew: knewFirst }); }
+    if (!queue.length) { removeEventListener("keydown", keys); return done({ asked: ids.length, knew: knewFirst, missed: [...missed] }); }
     const { id, again } = queue[0];
     const { q, a, topic } = texts[id];
     const back = el("div", { class: "back", hidden: true },

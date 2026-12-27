@@ -21,27 +21,6 @@ A: Exactly the access needed for the task, for only as long as it is needed.
 Q: What does a digital signature prove?
 A: Who made the message, and that it has not been changed.
 
-## networking: Networking
-Needs: http
-TCP, DNS, subnets and ports. The layer where "it works on my machine" goes to die.
-
-- [ ] Split a /24 into four subnets in your head
-- [ ] Capture a TLS handshake and point at each step
-- [ ] Work out whether a failure is DNS, routing, firewall or app
-- [Beej's Guide to Networking Concepts](https://beej.us/guide/bgnet0/) by Brian Hall | book 300m | Free and funny, with small Python projects.
-- [Network+ N10-009 course](https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/) by Professor Messer | course 600m | Free videos. Use the index and take what you need.
-- [Subnetting practice](https://subnettingpractice.com/) by subnettingpractice.com | do 30m | Ten minutes a day for a week and it sticks.
-- [Wireshark user's guide](https://www.wireshark.org/docs/wsug_html_chunked/) by Wireshark | ref 30m | Learn capture filters and "Follow stream" first.
-
-Drill 45m: Capture your machine loading one web page. Find the DNS query, the TCP handshake, the TLS hello and the first request.
-
-Q: How many usable hosts are in a /26 subnet?
-A: 62. There are 64 addresses, minus network and broadcast.
-Q: TCP or UDP for DNS lookups?
-A: Usually UDP. It moves to TCP when an answer is too large.
-Q: "Connection refused" or "timed out": what does each suggest?
-A: Refused: the machine answered and nothing is listening. Timed out: a firewall or route is dropping packets.
-
 ## warehouse-security: Warehouse security
 Needs: cloud-warehouses, security-fundamentals
 Row and column rules inside the warehouse, so that one table serves everyone and shows each person only their share.

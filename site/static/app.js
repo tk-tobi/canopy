@@ -83,6 +83,7 @@ async function openFind() {
       ...Object.entries(all.topics).map(([id, t]) => ({ name: t.title, note: names[t.track], href: `topic/${id}.html` })),
       ...Object.values(all.topics).flatMap((t) => t.labs.map((lab) => ({ name: lab.title, note: "Lab", href: `lab/${lab.id}.html` }))),
       ...Object.entries(all.quests).map(([id, q]) => ({ name: q.title, note: "Quest", href: `quest/${id}.html` })),
+      { name: "CCNA refresh", note: "Ten questions", href: "ccna.html" },
       ...all.tracks.map((track) => ({ name: track.title, note: "Area", href: `track/${track.id}.html` })),
     ];
   }
@@ -140,5 +141,5 @@ paintCounts();
 onChange(() => { paint(); paintCounts(); });
 
 // Each kind of page brings its own script.
-const pages = { "article.topic": "topic", "article.quest": "quest", "#session": "session", "#review": "review", "#plan": "plan", "#shelf": "library" };
+const pages = { "article.topic": "topic", "article.quest": "quest", "#session": "session", "#review": "review", "#plan": "plan", "#shelf": "library", "#ccna": "ccna" };
 for (const [selector, name] of Object.entries(pages)) if ($(selector)) import(`./${name}.js`);

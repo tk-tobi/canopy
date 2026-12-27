@@ -314,3 +314,78 @@ Where this path meets your day job. Measure a real load safely, stream it, and c
 - [ ] A dashboard that tells you one thing worth changing
 Done: A month of data with every gap explained, and one habit changed because of it.
 Stretch: Forecast tomorrow's use, and move one load to the cheapest hour.
+
+## small-office: A small office, built and then broken
+Track: switching
+Time: 12h
+Uses: vlans, spanning-tree, link-aggregation, wireless, ipv6, network-troubleshooting
+The CCNA in one building. Use Packet Tracer or Cisco Modeling Labs. Building it is half the work, and the other half is finding out what you did wrong.
+
+- [ ] An addressing plan for staff, phones, guests and management, in IPv4 and IPv6
+- [ ] Four switches with VLANs, trunks, one bundle, and a root bridge that you chose
+- [ ] Routing between VLANs, and guests who can reach only the internet
+- [ ] A drawing that CDP and LLDP agree with
+- [ ] Ten faults, written on cards by you or by a friend, drawn and fixed one at a time
+- [ ] A one-page guide to what you check first, and why
+Done: You find a fault you did not choose in under ten minutes, three times in a row.
+Stretch: Do it again in Containerlab with two different vendors.
+
+## two-sites: Two sites that survive a failure
+Track: routing
+Time: 16h
+Uses: ospf, gateway-redundancy, dhcp, nat, access-lists, layer-2-security, vpns, network-monitoring
+A head office and a branch, with two ways between them. Nothing that fails alone should be noticed by the people who work there.
+
+- [ ] OSPF for IPv4 and IPv6, with the slower path used only when it is needed
+- [ ] Two gateways at head office that share one address
+- [ ] DHCP for both sites from a single server
+- [ ] An encrypted tunnel over the internet as the second path
+- [ ] Access lists and layer 2 protection, tested with things that should fail
+- [ ] Logs and time from every device in one place
+Done: You turn off any one router or cable while a call is running, and the call carries on.
+Stretch: Have Ansible build the whole thing from an empty lab.
+
+## private-cloud: A private network in the cloud
+Track: cloudnet
+Time: 16h
+Uses: cloud-networks, private-connectivity, load-balancing, tls, zero-trust, terraform
+The network you would want under a customer's data platform. Set a budget alert first, and destroy everything at the end of each day.
+
+- [ ] A VPC in three zones from Terraform, with an address plan that leaves room
+- [ ] A service that can be reached only through a load balancer with a real certificate
+- [ ] A database that has no route to the internet at all
+- [ ] Private endpoints for storage, with the DNS to match
+- [ ] Your own way in, based on identity, with no open SSH port
+- [ ] Flow logs in a table, and a query that proves who talked to what
+Done: Somebody else applies it from the repository, and a scan from outside finds one open port.
+Stretch: Connect a second network that has the same address range, and write down what that cost you.
+
+## tiny-internet: A small internet of your own
+Track: scale
+Time: 20h
+Uses: bgp, internet-routing, data-centre-fabrics, evpn-vxlan, network-design
+Several networks on one laptop, each with its own policy. Then somebody announces your addresses.
+
+- [ ] Five autonomous systems in Containerlab or netlab: two providers, two customers and a content network
+- [ ] Customers with two providers, using one and keeping the other in reserve
+- [ ] A leaf and spine fabric inside the content network
+- [ ] A hijack: one network announces another's addresses, and you watch traffic follow
+- [ ] Route origin validation, and the same hijack failing
+- [ ] A short write-up with the routing tables from before and after
+Done: One command builds it, and a second command runs the hijack and shows that it is refused.
+Stretch: Cause a route leak too, and stop it with filters.
+
+## network-pipeline: A network that changes by pull request
+Track: scale
+Time: 24h
+Uses: network-as-code, ansible-networks, network-ai, network-observability, ci-cd
+Everything you know about shipping software, applied to a lab of switches.
+
+- [ ] The intended network in one repository or in NetBox
+- [ ] Configurations generated from it, never written by hand
+- [ ] A pipeline that builds the change in Batfish and refuses it when it cuts someone off
+- [ ] A rollout to one device first, with a check before the rest
+- [ ] A nightly job that reports drift
+- [ ] An agent with read-only access that explains each failed check in plain words
+Done: You merge a deliberately bad change, and the pipeline stops it and says why.
+Stretch: Stream the counters during a rollout, and roll back by itself when errors climb.

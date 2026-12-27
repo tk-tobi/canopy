@@ -7,10 +7,10 @@ import content
 
 LIBRARY = content.load()
 PAGES = [
-    "index.html", "session.html?min=30", "review.html", "labs.html", "library.html", "plan.html", "about.html", "404.html",
+    "index.html", "session.html?min=30", "review.html", "labs.html", "library.html", "plan.html", "about.html", "ccna.html", "404.html",
     *(f"track/{track.id}.html" for track in LIBRARY.tracks),
     *(f"lab/{lab.id}.html" for lab in LIBRARY.labs),
-    "quest/capstone.html", "topic/python.html", "topic/roi-measurement.html", "topic/electric-grid.html",
+    "quest/capstone.html", "topic/python.html", "topic/roi-measurement.html", "topic/electric-grid.html", "topic/subnetting.html",
 ]
 
 
@@ -24,7 +24,7 @@ def test_page_fits(page, base_url, path):
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-@pytest.mark.parametrize("path", ["index.html", "topic/sql.html", "track/data.html", "library.html", "plan.html", "lab/savings.html"])
+@pytest.mark.parametrize("path", ["index.html", "topic/sql.html", "track/data.html", "library.html", "plan.html", "lab/savings.html", "ccna.html", "lab/subnet-drill.html"])
 def test_text_is_readable(page, base_url, path, theme):
     """WCAG AA contrast for every piece of text on a flat background."""
     page.goto(base_url)

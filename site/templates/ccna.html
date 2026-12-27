@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}CCNA refresh · {% endblock %}
+{% block description %}Every {{ lib.exam.title }} objective, where to learn it here, and ten questions to see what has faded.{% endblock %}
+{% block main %}
+{% set covered = lib.topics.values() | selectattr("ccna") | list %}
+<header class="plain">
+  <h1>CCNA refresh</h1>
+  <p class="lead">Ten questions show what has faded. The list below shows where to get it back.</p>
+</header>
+<div id="ccna" class="review"><div class="card">
+  <p class="front">{{ covered | map(attribute="cards") | map("length") | sum }} questions from {{ covered | length }} topics</p>
+  <p class="soft">You get ten at a time, starting with whatever is due. Each one you answer joins your <a href="review.html">reviews</a> and comes back before you would forget it.</p>
+  <button type="button" class="button" id="ask">Ask me ten</button>
+</div></div>
+<section class="goals" aria-labelledby="goals">
+  <h2 id="goals">What {{ lib.exam.title }} covers</h2>
+  <p>This is the version from {{ lib.exam.facts["From"] }}. It has more troubleshooting than version 1.1, and a small part on AI. These are my words, so check <a href="{{ lib.exam.facts["Source"] }}">Cisco's list</a> before an exam.</p>
+  {% for domain in lib.exam.domains %}
+  <h3>{{ domain.title }} <span class="soft">{{ domain.weight }}</span></h3>
+  <ul>
+  {% for id, title in domain.goals.items() %}
+    <li><b>{{ id }}</b><span>{{ title }}</span>
+      <ul class="links">{% for topic in covered if id in topic.ccna %}<li data-topic="{{ topic.id }}" class="t-{{ topic.track.id }}"><a href="topic/{{ topic.id }}.html">{{ topic.title }}</a></li>{% endfor %}</ul></li>
+  {% endfor %}
+  </ul>
+  {% endfor %}
+  <h2>Keeping the certificate</h2>
+  <p>A CCNA lasts three years. To renew it, pass any associate exam or a higher one, or collect 30 continuing education credits, before the day it runs out. Cisco gives no extensions. <a href="https://www.cisco.com/site/us/en/learn/training-certifications/certifications/continuing-education/policies.html">Cisco's policy</a> has the details, last checked in {{ lib.exam.facts["Checked"] }}.</p>
+</section>
+{% endblock %}
