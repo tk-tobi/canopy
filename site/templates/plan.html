@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Plan · {% endblock %}
+{% block main %}
+<header class="plain">
+  <h1>Plan</h1>
+  <p class="lead">Say how much time you have and what matters most. The dates always count from today, so a quiet week moves them and nothing is ever overdue.</p>
+</header>
+<div id="plan" class="plan">
+  <form class="pace" id="pace">
+    <label for="hours">Hours a week <output id="hours-out">5</output></label>
+    <input type="range" id="hours" min="1" max="20" value="5">
+    <fieldset><legend>How deep?</legend>
+      <label><input type="radio" name="depth" value="core" checked> Essentials: the first two resources and the drill</label>
+      <label><input type="radio" name="depth" value="all"> Everything on each page</label>
+    </fieldset>
+    <p id="actual" class="soft"></p>
+  </form>
+  <section>
+    <h2>Your order</h2>
+    <ol id="order" class="order"></ol>
+    <p id="finish" class="finish-line"></p>
+  </section>
+  <section class="keep">
+    <h2>Keep your progress</h2>
+    <p>Everything is stored in this browser and sent nowhere. Move it to another computer with a link, or save a copy.</p>
+    <div class="actions">
+      <button type="button" class="button quiet" id="link">Copy a link with my progress</button>
+      <button type="button" class="button quiet" id="save">Save a backup</button>
+      <label class="button quiet">Restore a backup<input type="file" id="restore" accept="application/json" class="sr"></label>
+      <button type="button" class="button quiet" id="notes">Save my notes as Markdown</button>
+    </div>
+    <p id="keep-state" role="status"></p>
+    <button type="button" class="link danger" id="wipe">Erase everything in this browser</button>
+  </section>
+</div>
+{% endblock %}

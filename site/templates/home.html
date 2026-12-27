@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}home{% endblock %}
+{% block main %}
+<section class="desk">
+  <div class="hello">
+    <h1 id="hello">Everything you want to learn, on one map</h1>
+    <p id="hello-text">Six areas along the main path, five more branching off. Each tree is an area and each leaf a topic. Learn one, and its leaf fills in.</p>
+  </div>
+  <form class="session-start" action="session.html">
+    <fieldset>
+      <legend>How long have you got?</legend>
+      <div class="minutes">
+      {% for value, name in [(15, "15 min"), (30, "30 min"), (60, "1 hour"), (120, "2 hours")] %}
+        <label><input type="radio" name="min" value="{{ value }}"{% if value == 30 %} checked{% endif %}><span>{{ name }}</span></label>
+      {% endfor %}
+      </div>
+    </fieldset>
+    <p class="next" id="next">Starts with <a href="topic/python.html">Python</a>. Already know it? <a href="topic/python.html#remember">Test out</a>.</p>
+    <button class="button">Start a session</button>
+  </form>
+</section>
+<section class="ground" aria-label="Map">
+{{ wide }}
+{{ tall }}
+<p class="legend"><span><i class="todo"></i>Not started</span><span><i class="doing"></i>Learning</span><span><i class="done"></i>Learned</span></p>
+</section>
+{% endblock %}

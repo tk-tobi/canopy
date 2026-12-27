@@ -1,0 +1,227 @@
+## rest-api: Python REST API
+Track: foundations
+Time: 8h
+Uses: python, rest-apis, http, testing, sql
+A small service with real data behind it, written without a framework's help on the design decisions. Choose something you would use: a reading log, a gear list, a bookings desk.
+
+- [ ] Write the OpenAPI outline before any code
+- [ ] Create, list, update and delete one resource, stored in SQLite
+- [ ] Cursor pagination on the list
+- [ ] One error shape everywhere, with sensible status codes
+- [ ] A repeated create with the same idempotency key returns the first result
+- [ ] Tests that run in under five seconds
+Done: Someone else can use it from the README alone, and a retry never creates a duplicate.
+Stretch: Generate a typed client from the OpenAPI file and use it in the tests.
+
+## requirements-doc: Business requirements document
+Track: foundations
+Time: 5h
+Uses: customer-discovery, technical-documentation
+Interview a real person about a real chore, then write the document you would want to be handed before building anything.
+
+- [ ] Interview one person for 30 minutes, about the past only
+- [ ] Describe the process today in ten lines or fewer
+- [ ] Write the problem, and what it costs, with a number
+- [ ] List what success looks like in terms you can measure
+- [ ] Say what is out of scope
+- [ ] Get the person to correct it, then fix it
+Done: The person you interviewed says "yes, that is my problem" and changes nothing important.
+Stretch: Interview a second person who does the same job, and record where they disagree.
+
+## secure-api: Authenticated backend API
+Track: backend
+Time: 12h
+Uses: fastapi, pydantic, postgresql, crud, authentication, authorization, docker
+Two kinds of user, one database, and proof that neither can reach what they should not.
+
+- [ ] Sign-up, login and logout, with Argon2 and server-side sessions
+- [ ] Two roles, plus ownership checks on every record
+- [ ] A test for each endpoint proving the wrong user is refused
+- [ ] Migrations that run by themselves on start
+- [ ] A container under 200 MB that runs as a non-root user
+Done: You hand a friend an account and ten minutes, and they cannot read your data.
+Stretch: Add sign-in with an outside provider using OpenID Connect.
+
+## third-party: Third-party API integration
+Track: backend
+Time: 8h
+Uses: api-integrations, webhooks, async-python, caching
+Connect to a service you do not control and stay correct when it misbehaves.
+
+- [ ] A client with timeouts, bounded retries, backoff and jitter
+- [ ] Respect the provider's rate limit before hitting it
+- [ ] Receive its webhooks, check the signatures, ignore repeats
+- [ ] A fake provider in the tests that is slow, wrong and down on demand
+- [ ] A nightly check that finds anything the webhooks missed
+Done: You pull the network cable for a minute in the middle of a sync, and the data still ends up right.
+Stretch: Put the calls behind a circuit breaker and show it opening.
+
+## rag-app: Production-grade RAG application
+Track: llm
+Time: 16h
+Uses: rag, chunking, reranking, vector-databases, structured-outputs
+Answers over a body of documents you know well, so that you can tell when it is wrong.
+
+- [ ] 50 questions with known source passages, written first
+- [ ] Hybrid search with a reranker, and recall@5 recorded for each version
+- [ ] Every answer cites its passages, and the links work
+- [ ] It says so when the documents do not contain the answer
+- [ ] Cost and latency logged for each question
+Done: You can show a table of every change you made and what it did to the score.
+Stretch: Let documents change, and keep the index right without rebuilding it.
+
+## research-assistant: Multi-document research assistant
+Track: llm
+Time: 12h
+Uses: context-management, rag, prompt-engineering
+Ask a question that no single document answers, and get a short brief that shows its working.
+
+- [ ] Break a question into smaller ones
+- [ ] Gather notes from each source, with quotes
+- [ ] Point out where the sources disagree
+- [ ] Write a one-page brief with a citation on every claim
+- [ ] Check automatically that each citation supports its sentence
+Done: You use it for a real question at work and trust the result enough to forward it.
+Stretch: Resume a half-finished run without repeating any work.
+
+## pipeline-detective: Tool-using agent, the pipeline detective
+Track: agents
+Time: 14h
+Uses: ai-agents, tool-calling, agent-loops, agent-evals, ci-cd
+A single-agent harness on a data task. Given a failed run, it reads logs and queries tables, then writes a ranked diagnosis.
+
+- [ ] Fixtures: one failed run, its log, and a small SQLite warehouse
+- [ ] Three typed tools: list failed runs, read a log, run a read-only query
+- [ ] A turn limit, a cost limit, and tool errors returned in one line
+- [ ] Every call traced: name, arguments, time taken, shortened result
+- [ ] An eval in CI that fails unless the agent looked at the evidence and found the cause
+Done: You add a second, different failure, and it diagnoses that too, with no change to the prompt.
+Stretch: Serve the query tool over MCP and use it from Claude Code.
+
+## business-automation: Business workflow automation
+Track: agents
+Time: 12h
+Uses: workflow-orchestration, human-in-the-loop, guardrails, failure-recovery
+Take the process you mapped and automate the dull part, with a person still approving what matters.
+
+- [ ] Mark each step as code, model or person, and say why
+- [ ] Durable execution, so a restart loses nothing
+- [ ] An approval step that shows exactly what will happen
+- [ ] A way to undo each step that has a side effect
+- [ ] A log a manager could read
+Done: It runs for a week on real inputs, and you can account for every case it did not finish.
+Stretch: Measure the time saved against the baseline you took first.
+
+## cloud-ai-app: Cloud-deployed AI application
+Track: production
+Time: 12h
+Uses: cloud-deployment, terraform, iam, secrets-management, ci-cd
+Put one of your AI projects on the internet properly, from an empty account, using code alone.
+
+- [ ] Everything in Terraform, created and destroyed with one command
+- [ ] Deploys from GitHub Actions with no stored cloud keys
+- [ ] The smallest IAM role that works
+- [ ] A spending alarm, and a hard limit on model costs
+- [ ] A bad release rolls itself back
+Done: You destroy the whole thing and have it back within 20 minutes.
+Stretch: Do it a second time on Google Cloud.
+
+## monitored-system: Monitored production system
+Track: production
+Time: 10h
+Uses: logging, monitoring, load-testing, production-debugging
+Take something that runs and make it able to tell you how it is.
+
+- [ ] One rich log line per request or run
+- [ ] An SLO, with an alert on how fast the budget burns
+- [ ] A dashboard that answers "is it broken?" in five seconds
+- [ ] A load test that finds the limit, and a note of what ran out
+- [ ] A runbook for the alert
+Done: Someone breaks it without telling you, and the alert reaches you before they do.
+Stretch: Write the postmortem and fix the cause for good.
+
+## client-solution: End-to-end client solution
+Track: solutions
+Time: 24h
+Uses: requirements, process-mapping, rapid-prototyping, roi-measurement, customer-demos
+Do the whole forward-deployed job once, for a real person with a real problem: a local business, a charity, or a team at work.
+
+- [ ] Discovery notes and a map of the process today
+- [ ] A baseline measured before you change anything
+- [ ] A prototype in front of them within a week
+- [ ] A working version that they use without you in the room
+- [ ] A demo that starts with the result
+- [ ] A one-page report: before, after, and what else might explain it
+Done: They are still using it a month later.
+Stretch: Write it up as a case study, and have them check it.
+
+## capstone: Production-ready capstone
+Track: solutions
+Time: 40h
+Uses: solution-architecture, system-design, security-reviews, technical-documentation
+One project that shows the whole range, polished enough to send to someone you want to work with.
+
+- [ ] Context and container diagrams, and three decision records
+- [ ] A threat model with its fixes
+- [ ] Tests, evals, monitoring and a runbook
+- [ ] A README that gets a stranger running in ten minutes
+- [ ] A five-minute recorded demo
+- [ ] A review from someone more experienced, with their points addressed
+Done: You would be glad to be asked about any part of it in an interview.
+Stretch: Give a talk about what went wrong.
+
+## change-stream: From change stream to lakehouse
+Track: data
+Time: 18h
+Uses: cdc, kafka, stream-processing, data-modeling, data-quality, orchestration
+Follow one row from an application database to a report, in minutes rather than overnight.
+
+- [ ] Postgres to Kafka with Debezium, including deletes
+- [ ] Land the changes in an Iceberg or Delta table
+- [ ] Rebuild current state, and keep the full history
+- [ ] Freshness, volume and key checks that can stop the pipeline
+- [ ] Replay everything from the start and get the same answer
+Done: You stop each part in turn for ten minutes, and the numbers still match the source.
+Stretch: Add a second table and keep the two consistent with each other.
+
+## locked-down-pipeline: Least-privilege pipeline
+Track: security
+Time: 10h
+Uses: iam, secrets-management, iac-security, warehouse-security, access-auditing
+Take a pipeline you already run and remove every permission it does not need.
+
+- [ ] List every identity involved and what it can do today
+- [ ] Replace stored keys with roles
+- [ ] A Terraform scan in CI that blocks a merge
+- [ ] Row and column rules on the tables it produces
+- [ ] A weekly query showing who read personal data
+Done: You assume the pipeline's role yourself, try to do harm, and fail.
+Stretch: Simulate a stolen key, and time how long you take to notice.
+
+## homelab-foothold: Homelab foothold
+Track: security
+Time: 10h
+Uses: homelab, networking, linux, web-exploitation
+Defend a small network, then attack a machine on it.
+
+- [ ] Pi-hole answering DNS for your home
+- [ ] A vulnerable target on its own network
+- [ ] Find a way in, and write down each step
+- [ ] Find your own attack in the logs
+- [ ] Finish one guided TryHackMe path
+Done: You can show the attack from both sides: what you typed, and what the logs saw.
+Stretch: Write a rule that would have caught you.
+
+## tiny-ad-server: A tiny ad server
+Track: adtech
+Time: 14h
+Uses: ad-auctions, ad-serving, attribution, caching
+Requests in, an auction, an answer in a few milliseconds, and an honest report at the end of the day.
+
+- [ ] Accept a simplified OpenRTB request and answer it
+- [ ] 1,000 campaigns with targeting, budgets and a floor price
+- [ ] Pacing that spreads the budget across a simulated day
+- [ ] p99 under 20 ms at 1,000 requests a second on your machine
+- [ ] A report with spend, clicks and return on ad spend
+Done: The report's spend matches the auction log to the cent.
+Stretch: Add a holdout group and estimate the real lift.

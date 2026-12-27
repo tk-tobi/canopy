@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Library · {% endblock %}
+{% block main %}
+<header class="plain">
+  <h1>Library</h1>
+  <p class="lead">Every resource on the site, each chosen for a reason. Filter by the time you have.</p>
+</header>
+<form class="filters" id="filters">
+  <input type="search" name="q" placeholder="Search titles, authors and notes" aria-label="Search" autocomplete="off">
+  <label>Time <select name="max"><option value="">Any</option><option value="10">Up to 10 min</option><option value="30">Up to 30 min</option><option value="60">Up to an hour</option><option value="180">Up to 3 hours</option></select></label>
+  <label>Kind <select name="kind"><option value="">All</option>{% for id, name in kinds.items() %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
+  <label>Area <select name="track"><option value="">All</option>{% for t in lib.tracks %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}</select></label>
+  <label class="check"><input type="checkbox" name="free" value="1"> Free only</label>
+  <label class="check"><input type="checkbox" name="new" value="1"> Not finished yet</label>
+  <output id="count" aria-live="polite"></output>
+</form>
+<ul class="shelf" id="shelf">
+{% for topic in lib.topics.values() %}{% for r in topic.resources %}
+  <li data-res="{{ r.id }}" data-of="{{ topic.id }}" data-mins="{{ r.mins }}" data-kind="{{ r.kind }}" data-track="{{ topic.track.id }}"{% if r.paid %} data-paid{% endif %} class="t-{{ topic.track.id }}">
+    <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}{{ parts.icon("out") }}</a> <span class="by">{{ r.by }}</span>
+    <p>{{ r.note | inline }}</p>
+    <span class="meta"><span class="chip">{{ kinds[r.kind] }}</span>{% if r.paid %}<span class="chip paid">Paid</span>{% endif %}<span class="time">{{ r.mins | duration }}</span><a class="of" href="topic/{{ topic.id }}.html">{{ topic.title }}</a></span>
+  </li>
+{% endfor %}{% endfor %}
+</ul>
+<p class="empty" id="empty" hidden>Nothing fits all of those. <button type="button" class="link" id="clear">Clear the filters</button></p>
+{% endblock %}

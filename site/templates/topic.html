@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} · {% endblock %}
+{% block description %}{{ topic.why }}{% endblock %}
+{% block main %}
+<article class="topic t-{{ track.id }}" data-topic="{{ topic.id }}">
+  <header>
+    <p class="crumb"><a href="../index.html">Map</a> / <a href="../track/{{ track.id }}.html">{{ track.title }}</a></p>
+    <h1>{{ topic.title }}</h1>
+    <p class="lead">{{ topic.why | inline }}</p>
+    <div class="actions">
+      <button type="button" class="button" id="advance">Start this topic</button>
+      <a class="button quiet" id="testout" href="#remember">I know this already</a>
+      <button type="button" class="link" id="reset" hidden>Set back to not started</button>
+      <span class="soft">{{ topic.core_mins | duration }} for the essentials</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <section>
+      <h2>You have it when you can</h2>
+      <ul class="can">
+      {% for line in topic.can %}<li><label><input type="checkbox" data-can="{{ topic.id | short_id(line) }}"><span>{{ line | inline }}</span></label></li>
+      {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Learn it</h2>
+      <ol class="resources">
+      {% for r in topic.resources %}
+        <li{% if r.core %} class="core"{% endif %}>
+          <input type="checkbox" data-res="{{ r.id }}" aria-label="Finished: {{ r.title }}">
+          <div>
+            <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}{{ parts.icon("out") }}</a>
+            <span class="by">{{ r.by }}</span>
+            <p>{{ r.note | inline }}</p>
+          </div>
+          <span class="meta"><span class="chip">{{ kinds[r.kind] }}</span>{% if r.paid %}<span class="chip paid">Paid</span>{% endif %}<span class="time">{{ r.mins | duration }}</span>{% if r.core %}<b>Start here</b>{% endif %}</span>
+        </li>
+      {% endfor %}
+      </ol>
+    </section>
+
+    <section>
+      <h2>Do it</h2>
+      <label class="drill"><input type="checkbox" id="drill"><span>{{ topic.drill | inline }}</span><span class="time">{{ topic.drill_mins }} min</span></label>
+      {% if topic.labs %}
+      <h3>In your browser</h3>
+      <ul class="labs">{% for lab in topic.labs %}{{ parts.lab_row(lab, "../") }}{% endfor %}</ul>
+      {% endif %}
+    </section>
+
+    <section id="remember">
+      <h2>Remember it</h2>
+      <p class="soft">Answer in your head, then look. Get all {{ topic.cards | length }} and you can mark this as learned.</p>
+      <div class="quiz" id="quiz">
+      {% for card in topic.cards %}<details><summary>{{ card.question | inline }}</summary><p>{{ card.answer | inline }}</p></details>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside>
+    <a class="where" href="../track/{{ track.id }}.html" aria-label="Back to {{ track.title }}">{{ Markup(trees.small(track, topic.id)) }}</a>
+    {% if topic.needs %}
+    <h2>Builds on</h2>
+    <ul class="links">{% for id in topic.needs %}<li data-topic="{{ id }}" class="t-{{ lib.topics[id].track.id }}"><a href="{{ id }}.html">{{ lib.topics[id].title }}</a></li>{% endfor %}</ul>
+    {% endif %}
+    {% if leads %}
+    <h2>Leads to</h2>
+    <ul class="links">{% for t in leads %}<li data-topic="{{ t.id }}" class="t-{{ t.track.id }}"><a href="{{ t.id }}.html">{{ t.title }}</a></li>{% endfor %}</ul>
+    {% endif %}
+    <h2><label for="note">Your notes</label></h2>
+    <textarea id="note" rows="7" placeholder="What surprised you? What will you try?"></textarea>
+    <p class="soft" id="note-state">Saved in this browser only.</p>
+  </aside>
+
+  <nav class="turn" aria-label="Neighbouring topics">
+    {% if before %}<a rel="prev" href="{{ before.id }}.html"><small>Before</small>{{ before.title }}</a>{% endif %}
+    {% if after %}<a rel="next" href="{{ after.id }}.html"><small>After</small>{{ after.title }}</a>{% endif %}
+  </nav>
+</article>
+<script type="application/json" id="cards">{{ cards }}</script>
+{% endblock %}

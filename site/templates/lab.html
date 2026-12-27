@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ lab.title }} · {% endblock %}
+{% block head %}<script type="module" src="{{ root }}assets/{{ "sims" if lab.kind == "sim" else "lab" }}.js"></script>{% endblock %}
+{% block main %}
+<article class="lab t-{{ topic.track.id }}" data-lab="{{ lab.id }}">
+  <header>
+    <p class="crumb"><a href="../labs.html">Labs</a> / <a href="../topic/{{ topic.id }}.html">{{ topic.title }}</a></p>
+    <h1>{{ lab.title }}</h1>
+    <div class="brief">{{ lab.brief | block }}</div>
+  </header>
+  {% if lab.kind == "sim" %}
+  <div id="sim" class="sim"><p class="soft">Loading…</p></div>
+  {% else %}
+  {% if tables %}
+  <section class="tables">
+    {% for table in tables %}
+    <details{% if loop.length < 3 or loop.first %} open{% endif %}><summary><code>{{ table.name }}</code> {{ table.rows | length }} rows</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Table {{ table.name }}"><table><thead><tr>{% for c in table.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td{% if cell is none %} class="null">null{% else %}>{{ cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <section class="bench">
+    <div class="editor">
+      <label for="code">Your {{ "query" if lab.kind == "sql" else "code" }}</label>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="{{ [10, lab.code.starter.count("\n") + 7] | max }}"></textarea>
+      <div class="actions">
+        <button type="button" class="button" id="run">Check it <kbd>⌘ Enter</kbd></button>
+        <button type="button" class="link" id="restart">Start again</button>
+        <button type="button" class="link" id="reveal">Show one answer</button>
+        <span id="status" class="soft" role="status"></span>
+      </div>
+    </div>
+    <div id="output" class="output" aria-live="polite"><p class="soft">{% if lab.kind == "sql" %}Your rows will be compared with the expected ones. Order does not matter.{% else %}Each check runs against your code and tells you what it saw.{% endif %}</p></div>
+  </section>
+  <section id="answer" class="answer" hidden><h2>One answer</h2><pre tabindex="0"><code></code></pre></section>
+  {% endif %}
+</article>
+<script type="application/json" id="task">{{ task }}</script>
+{% endblock %}

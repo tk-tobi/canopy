@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Labs · {% endblock %}
+{% block main %}
+<header class="plain">
+  <h1>Labs</h1>
+  <p class="lead">Nothing to install. Python and SQL run in this page and are marked as you go. The interactive ones let you turn the dials and see an idea move.</p>
+</header>
+<div class="columns">
+{% for kind, name in [("sim", "Turn the dials"), ("python", "Python"), ("sql", "SQL")] %}
+  <section>
+    <h2>{{ name }}</h2>
+    <ul class="lab-list">
+    {% for lab in lib.labs if lab.kind == kind %}
+      <li data-lab="{{ lab.id }}" class="t-{{ lib.topics[lab.topic].track.id }}"><a href="lab/{{ lab.id }}.html">{{ lab.title }}</a><span class="soft">{{ lib.topics[lab.topic].title }} · {{ lab.mins }} min</span></li>
+    {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+name: Browser tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --group browser
+      - run: uv run pytest
+      - run: uv run --group browser playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - run: uv run --group browser pytest tests/browser -n 4 --browser ${{ matrix.browser }} --tracing retain-on-failure
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: traces-${{ matrix.browser }}
+          path: test-results

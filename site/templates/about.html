@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}How it works · {% endblock %}
+{% block main %}
+<article class="about">
+<h1>How it works</h1>
+<p class="lead">{{ lib.topics | length }} topics, {{ lib.topics.values() | map(attribute="resources") | map("length") | sum }} resources, {{ lib.labs | length }} labs and {{ lib.quests | length }} quests, arranged so that you can stop at any time and pick up where you were.</p>
+<h2>One topic, four parts</h2>
+<ol>
+  <li><b>Know what done looks like.</b> Three things you will be able to do. Read them first.</li>
+  <li><b>Learn it.</b> The two marked “Start here” are the essentials. The rest is for when you want more.</li>
+  <li><b>Do it.</b> One drill, using your own work where possible, and often a lab.</li>
+  <li><b>Remember it.</b> Three questions, which come back later in <a href="review.html">Review</a>.</li>
+</ol>
+<h2>Going at your own pace</h2>
+<ul>
+  <li><b>Sessions</b> fit the time you have. Say 15 minutes and you get 15 minutes of work: what is due, then the next step of your current topic.</li>
+  <li><b>Test out</b> of what you know. Answer the three questions on a topic and mark it as learned.</li>
+  <li><b>The plan</b> counts forward from today. There are no streaks and nothing goes overdue.</li>
+</ul>
+<h2>The times are estimates</h2>
+<p>Video lengths are real, and article times come from their word counts. Courses, books and exercises are a guess at a useful amount, not the whole thing.</p>
+<h2>Where it comes from</h2>
+<p>The main path follows the 90-day Forward Deployed Engineer roadmap posted by <a href="https://www.instagram.com/rohak_arya/">@rohak_arya</a>. The five branches come from my own skill tree and reading list. The resources belong to their authors, and some are by vendors with something to sell, which the notes mention.</p>
+<p>For the role itself, read <a href="https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers">What are Forward Deployed Engineers?</a> by Gergely Orosz, or watch <a href="https://www.youtube.com/watch?v=Zyw-YA0k3xo">The FDE Playbook</a> with Bob McGrew.</p>
+<h2>Your data</h2>
+<p>Progress and notes stay in this browser. There is no account and no tracking. Use <a href="plan.html">Plan</a> to move them or back them up.</p>
+<p><a href="{{ repo }}">Source on GitHub</a></p>
+</article>
+{% endblock %}

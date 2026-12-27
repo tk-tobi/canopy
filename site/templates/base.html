@@ -1,0 +1,45 @@
+{% import "parts.html" as parts %}
+<!doctype html>
+<html lang="en" data-root="{{ root }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}Canopy</title>
+<meta name="description" content="{% block description %}A self-paced path through data, agents, cloud and security: chosen resources, labs in the browser, and a review queue.{% endblock %}">
+<meta name="color-scheme" content="light dark">
+{% if path == "404.html" %}<base href="/canopy/">{% endif %}
+<link rel="icon" href="{{ root }}assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Figtree:ital,wght@0,400..700;1,400&family=Gabarito:wght@500..800&display=swap">
+<link rel="stylesheet" href="{{ root }}assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("canopy-theme")||"light"}catch{}</script>
+<script type="module" src="{{ root }}assets/app.js"></script>
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body %}{% endblock %}">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="side">
+  <a class="brand" href="{{ root }}index.html">{{ parts.icon("leaf") }}<span>Canopy</span></a>
+  <nav aria-label="Main">
+  {% for href, name, icon in [("index", "Map", "map"), ("review", "Review", "cards"), ("labs", "Labs", "flask"), ("library", "Library", "books"), ("plan", "Plan", "calendar")] %}
+    <a href="{{ root }}{{ href }}.html"{% if path == href ~ ".html" %} aria-current="page"{% endif %}>{{ parts.icon(icon) }}<span>{{ name }}</span>{% if href == "review" %}<b class="due" hidden></b>{% endif %}</a>
+  {% endfor %}
+  </nav>
+  <div class="tools">
+    <button type="button" id="find-open">{{ parts.icon("search") }}<span>Find</span><kbd>/</kbd></button>
+    <button type="button" id="theme" aria-label="Switch between light and dark">{{ parts.icon("moon") }}<span>Light or dark</span></button>
+    <a href="{{ root }}about.html"{% if path == "about.html" %} aria-current="page"{% endif %}>{{ parts.icon("info") }}<span>How it works</span></a>
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<dialog id="find" aria-label="Find a topic, lab or quest">
+  <input type="search" placeholder="Find a topic, lab or quest" aria-label="Find" autocomplete="off">
+  <ul></ul>
+</dialog>
+<div class="tip" role="status" hidden></div>
+<noscript><p class="noscript">Everything here can be read without JavaScript. Saving progress, sessions, reviews and labs need it.</p></noscript>
+</body>
+</html>

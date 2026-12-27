@@ -1,0 +1,24 @@
+[project]
+name = "canopy"
+version = "0.1.0"
+description = "A self-paced learning site: an explorable skill tree with resources, labs and spaced review"
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb>=1.4",
+    "jinja2>=3.1",
+    "markdown-it-py>=4.0",
+    "pydantic>=2.12",
+    "pytest>=9.0",
+]
+
+[dependency-groups]
+browser = [
+    "pytest-playwright>=0.7",
+    "pytest-xdist>=3.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests/test_content.py"]
