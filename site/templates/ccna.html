@@ -10,7 +10,7 @@
 <div id="ccna" class="review"><div class="card">
   <p class="front">{{ covered | map(attribute="cards") | map("length") | sum }} questions from {{ covered | length }} topics</p>
   <p class="soft">You get ten at a time, starting with whatever is due. Each one you answer joins your <a href="review.html">reviews</a> and comes back before you would forget it.</p>
-  <button type="button" class="button" id="ask">Ask me ten</button>
+  <button type="button" class="button" id="ask" disabled>Ask me ten</button>
 </div></div>
 <section class="goals" aria-labelledby="goals">
   <h2 id="goals">What {{ lib.exam.title }} covers</h2>
